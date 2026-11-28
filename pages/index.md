@@ -12,6 +12,8 @@ description: 鹿解解的个人站
   <img
     src="/avatar.png"
     alt="avatar"
+    width="112"
+    height="112"
     w-28 h-28
     aspect-1
     object-cover

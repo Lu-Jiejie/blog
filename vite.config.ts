@@ -97,6 +97,13 @@ function thinkingLocalData(): Plugin {
   }
 }
 
+// 「鹿解巢」在 Noto Serif SC 里落在这三个 unicode-range 子集，每个字重共用同一份文件
+const HERO_FONT_FACES = [
+  'notoserifsc-3bee31fa.woff2',
+  'notoserifsc-52a369bc.woff2',
+  'notoserifsc-fc88659f.woff2',
+]
+
 export default defineConfig({
   resolve: {
     alias: {
@@ -260,5 +267,14 @@ export default defineConfig({
 
   ssgOptions: {
     formatting: 'minify',
+    // 首屏标题用的衬线字子集先发出去：字体分片太多，等 CSS 到齐再下就会先闪一次回退字体
+    onPageRendered(route, html) {
+      if (route !== '/')
+        return html
+      const links = HERO_FONT_FACES
+        .map(file => `<link rel="preload" as="font" type="font/woff2" crossorigin="anonymous" href="/assets/fonts/${file}">`)
+        .join('')
+      return html.replace('</head>', `${links}</head>`)
+    },
   },
 })
