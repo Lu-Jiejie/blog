@@ -20,7 +20,7 @@ export interface MidiTrack {
 }
 
 /** 随想引用卡片的类型，决定卡片外观 */
-export type ThinkingRefType = 'watched' | 'reading' | 'quote' | 'link' | 'music' | 'repo'
+export type ThinkingRefType = 'watched' | 'reading' | 'played' | 'link' | 'music' | 'repo'
 
 export interface ThinkingRef {
   type: ThinkingRefType
@@ -35,8 +35,6 @@ export interface ThinkingRef {
   /** 一句话简介，抓来的文案快照 */
   description?: string
   cover?: string
-  /** type 为 quote 时被引用的那段话 */
-  quote?: string
 }
 
 export interface ThinkingEntry {

@@ -7,7 +7,6 @@ import { imgProxy, isDark } from '~/logic'
 const props = defineProps<{ item: ThinkingRef }>()
 
 // quote 但没有摘录时按普通卡片渲染，免得留一个空引文框
-const isQuote = computed(() => props.item.type === 'quote' && !!props.item.quote)
 const isRepo = computed(() => props.item.type === 'repo')
 // 普通网页链接用大标题版；reading（在读的书）也走这版，它同样没有海报
 const isPlainLink = computed(() => props.item.type === 'link' || props.item.type === 'reading')
@@ -29,6 +28,9 @@ const pathParts = computed(() => {
     return [] as string[]
   }
 })
+
+// 维基百科有自己的版式，认站点而不是认 type：同一个条目可能被写成 link 也可能被写成 reading
+const isWiki = computed(() => /(?:^|\.)wikipedia\.org$/i.test(host.value))
 
 // 豆瓣的 favicon 也有防盗链，仓库里存了一份；其它站先问 DuckDuckGo 图标库，再退回站点根目录。
 // 非本地的一律过图片代理：体积小，而且代理带 CORS 头，才能读像素判断深浅
@@ -108,7 +110,9 @@ const title = computed(() => {
   // 仓库卡的大标题只放仓库名，owner 放在上面的 REPOSITORY 行里
   if (isRepo.value)
     return repoName.value || props.item.title || props.item.url
-  return props.item.title || props.item.url
+  const raw = props.item.title || props.item.url
+  // 维基百科抓不到 API 时会退回 og:title，尾巴上挂着「- 维基百科，自由的百科全书」
+  return isWiki.value ? raw.replace(/\s*[-–—]\s*维基百科.*$/, '') : raw
 })
 
 /** 卡片顶部的分类行：仓库显示「仓库 · OWNER」，音乐补上「收听」，其余直接用副标题 */
@@ -159,11 +163,11 @@ const posterThumb = computed(() => thumbOf(192, 288))
 const squareThumb = computed(() => thumbOf(180, 180))
 const wideThumb = computed(() => thumbOf(320, 180))
 
-// 只有影视/动画的海报是竖的；视频是横的；专辑封面、仓库头像都是方的
+// 只有影视/动画/游戏的海报是竖的；视频的封面是横的；专辑封面、仓库头像都是方的
 const coverMode = computed<'poster' | 'wide' | 'square'>(() => {
   if (isVideoHost.value)
     return 'wide'
-  if (props.item.type === 'watched' || props.item.type === 'reading')
+  if (props.item.type === 'watched' || props.item.type === 'reading' || props.item.type === 'played')
     return 'poster'
   return 'square'
 })
@@ -186,18 +190,9 @@ function hideBrokenCover(event: Event) {
 </script>
 
 <template>
-  <div v-if="isQuote" class="card card--quote">
-    <blockquote class="quote-text">
-      {{ item.quote }}
-    </blockquote>
-    <a class="quote-source" :href="item.url" target="_blank" rel="noopener noreferrer">
-      —— {{ item.title || host }}
-    </a>
-  </div>
-
   <!-- 仓库：REPOSITORY 行 + 右侧星数，大标题，底部语言色点，右侧方形 logo -->
   <a
-    v-else-if="isRepo"
+    v-if="isRepo"
     class="card card--repo"
     :href="item.url"
     target="_blank"
@@ -228,6 +223,30 @@ function hideBrokenCover(event: Event) {
     </span>
 
     <img v-if="item.cover" class="thumb thumb--square" :src="squareThumb" alt="" loading="lazy" @error="hideBrokenCover">
+  </a>
+
+  <!-- 维基百科：辞条版式，左侧一道细线当旁注，标题用衬线，摘要多给一行 -->
+  <a
+    v-else-if="isWiki"
+    class="card card--wiki"
+    :href="item.url"
+    target="_blank"
+    rel="noopener noreferrer"
+  >
+    <span class="card-body">
+      <span class="wiki-text">
+        <span v-if="kindLine" class="card-kind">{{ kindLine }}</span>
+        <span class="card-title card-title--wiki">{{ title }}</span>
+        <span v-if="item.description" class="card-description">{{ item.description }}</span>
+      </span>
+      <span class="card-meta">
+        <span class="card-host-line">
+          <img v-if="showFavicon" class="card-favicon" :class="{ 'is-inverted': invertFavicon }" :src="faviconSrc" alt="" loading="lazy" crossorigin="anonymous" @load="sampleIcon($event.target as HTMLImageElement)" @error="nextFavicon">
+          <span v-else class="i-carbon-earth card-meta-icon" aria-hidden="true" />
+          <span class="card-host">{{ host }}</span>
+        </span>
+      </span>
+    </span>
   </a>
 
   <!-- 普通链接：无封面的标题 + 摘要 + 地球图标元信息行 -->
@@ -437,25 +456,22 @@ function hideBrokenCover(event: Event) {
   --uno: h-2 w-2 flex-shrink-0 rounded-full;
 }
 
-.card--quote {
-  --uno: flex-col gap-2;
+/* 辞条卡：一道细线当旁注，标题换衬线，摘要多给一行把定义说完；出处行落在细线下方 */
+.wiki-text {
+  --uno: flex flex-col gap-1.5;
+
+  border-left: 2px solid var(--c-fill);
+  padding-left: 0.875rem;
 }
 
-.quote-text {
-  --uno: m-0 leading-7 font-serif;
-
-  font-size: var(--text-body);
-  color: var(--c-text);
+.card-title--wiki {
+  font-family: var(--font-serif);
+  font-size: var(--text-title);
+  font-weight: 400;
+  line-height: 1.4;
 }
 
-.quote-source {
-  --uno: transition-colors duration-300;
-
-  font-size: var(--text-label);
-  color: var(--c-text-muted);
-}
-
-.quote-source:hover {
-  color: var(--c-text);
+.card--wiki .card-description {
+  -webkit-line-clamp: 3;
 }
 </style>
