@@ -39,7 +39,7 @@ const isWiki = computed(() => /(?:^|\.)wikipedia\.org$/i.test(host.value))
 
 // 豆瓣的 favicon 也有防盗链，仓库里存了一份；其它站先问 DuckDuckGo 图标库，再退回站点根目录。
 // 非本地的一律过图片代理：体积小，而且代理带 CORS 头，才能读像素判断深浅
-const LOCAL_FAVICON = /(?:^|\.)douban\.com$/.test(host.value) ? thinkingAssetUrl('thinking/favicons/douban.ico') : ''
+const LOCAL_FAVICON = /(?:^|\.)douban\.com$/.test(host.value) ? thinkingAssetUrl('data/thinking/favicons/douban.ico') : ''
 
 const FAVICON_SOURCES = computed(() => {
   if (!host.value)

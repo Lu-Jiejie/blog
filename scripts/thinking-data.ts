@@ -11,9 +11,9 @@ export const SAMPLE_DIR = 'data/thinking/sample'
 /** 抓取缓存：一条链接一个 json，按 url 指纹命名 */
 export const META_DIR = 'data/cache/thinking/meta'
 /** 封面必须落地（豆瓣防盗链），放在 public 下同源直出 */
-export const PUBLIC_COVERS_DIR = 'public/thinking/covers'
-export const PUBLIC_FAVICONS_DIR = 'public/thinking/favicons'
-export const DOUBAN_FAVICON = 'thinking/favicons/douban.ico'
+export const PUBLIC_COVERS_DIR = 'public/data/thinking/covers'
+export const PUBLIC_FAVICONS_DIR = 'public/data/thinking/favicons'
+export const DOUBAN_FAVICON = 'data/thinking/favicons/douban.ico'
 
 const DAY_FILE = /^\d{4}-\d{2}-\d{2}\.md$/
 // 独占一行的链接才算引用；句子里的链接就只是链接

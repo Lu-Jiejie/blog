@@ -60,7 +60,7 @@ export const steamManual: SteamManual = {
       lastPlayed: 1794969221,
       kind: 'shortcut',
       name: '十三机兵防卫圈',
-      cover: 'steam/covers/3246682148.jpg',
+      cover: 'data/steam/covers/3246682148.jpg',
       link: 'https://zh.wikipedia.org/wiki/十三机兵防卫圈',
     },
   ],

@@ -14,4 +14,4 @@ src/photos/backup/*
 .claude/
 
 data/thinking/sample/
-public/thinking/sample-covers/
+public/data/thinking/sample-covers/

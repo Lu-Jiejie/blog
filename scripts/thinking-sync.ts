@@ -31,7 +31,7 @@ const force = process.argv.includes('--force')
 // --sample 只处理演示目录：缓存与封面都落在演示目录里，不混进真实数据
 const sample = process.argv.includes('--sample')
 const metaRoot = sample ? `${SAMPLE_DIR}/meta` : META_DIR
-const coverRoot = sample ? 'public/thinking/sample-covers' : PUBLIC_COVERS_DIR
+const coverRoot = sample ? 'public/data/thinking/sample-covers' : PUBLIC_COVERS_DIR
 
 async function request(url: string, init: RequestInit = {}, timeout = 15000) {
   const res = await fetch(url, { ...init, signal: AbortSignal.timeout(timeout) })
