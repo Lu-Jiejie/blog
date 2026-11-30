@@ -30,7 +30,8 @@ export async function syncNetease(): Promise<void> {
     name: song.name,
     artist: song.ar.map(artist => artist.name).join('/'),
     album: song.al.name,
-    pic: song.al.picUrl,
+    // 图床子域每次请求在 p1/p2/p3 之间轮换，统一成 p1 免得每天都有假变更
+    pic: song.al.picUrl.replace(/^https?:\/\/p\d\.music\.126\.net\//, 'https://p1.music.126.net/'),
     id: song.id,
     url: `https://music.163.com/#/song?id=${song.id}`,
     score: 0,
