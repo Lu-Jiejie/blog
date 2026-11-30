@@ -184,44 +184,6 @@ export function useStorageByUTC<T>(
   return valueRef
 }
 
-export function getGithubCDNUrl({
-  owner,
-  repo,
-  path,
-  branch = 'main',
-}: {
-  owner: string
-  repo: string
-  path: string
-  branch?: string
-}) {
-  // fastly.jsdelivr.net
-  // gcore.jsdelivr.net
-  return `https://testingcf.jsdelivr.net/gh/${owner}/${repo}@${branch}/${path}`
-}
-
-export async function purgeJsDelivrCache({
-  owner,
-  repo,
-  path,
-  branch = 'main',
-}: {
-  owner: string
-  repo: string
-  path: string
-  branch?: string
-}) {
-  const url = `https://purge.jsdelivr.net/gh/${owner}/${repo}@${branch}/${path}`
-  try {
-    const response = await fetch(url, { method: 'GET' })
-    return await response.json()
-  }
-  catch (error) {
-    console.error('Failed to purge jsDelivr cache:', error)
-    return null
-  }
-}
-
 export function imgProxy(url: string, params?: string) {
   const cleanUrl = url.replace(/^https?:\/\//, '')
   return `https://images.weserv.nl/?url=${encodeURIComponent(cleanUrl)}${params ? `&${params}` : ''}`
