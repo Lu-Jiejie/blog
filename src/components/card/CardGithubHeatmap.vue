@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import type { OverlayScrollbars } from 'overlayscrollbars'
 import { computed, onBeforeUnmount, ref } from 'vue'
-import { getContributions } from '~/logic/github'
+import { getContributions } from '~/data/readers/github'
 
 const contributions = getContributions()
 const prepared = contributions.weeks.length > 0

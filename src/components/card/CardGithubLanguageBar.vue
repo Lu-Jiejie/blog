@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { computed } from 'vue'
-import { getLanguages } from '~/logic/github'
+import { getLanguages } from '~/data/readers/github'
 
 const languageData = getLanguages()
 const prepared = Object.keys(languageData).length > 0

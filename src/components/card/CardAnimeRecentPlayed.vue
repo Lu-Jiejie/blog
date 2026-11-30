@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed } from 'vue'
+import { getWatchingAnime } from '~/data/readers/bangumi'
 import { imgProxy } from '~/logic'
-import { getWatchingAnime } from '~/logic/bangumi'
 
 const { limit = 6 } = defineProps<{
   limit?: number

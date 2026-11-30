@@ -1,8 +1,8 @@
 <script setup lang="ts">
 import { useHead } from '@unhead/vue'
 import { computed, ref } from 'vue'
+import { formatHours, getSteamGames, playedGames } from '~/data/readers/steam'
 import { formatLocaleDate, imgProxy } from '~/logic'
-import { formatHours, getSteamGames, playedGames } from '~/logic/steam'
 
 useHead({
   title: '游戏记录 - 鹿解解',

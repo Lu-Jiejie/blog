@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed } from 'vue'
+import { formatHours, getSteamGames, playedGames } from '~/data/readers/steam'
 import { formatDate, imgProxy } from '~/logic'
-import { formatHours, getSteamGames, playedGames } from '~/logic/steam'
 
 const { limit = 6 } = defineProps<{
   limit?: number

@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed } from 'vue'
+import { getFavoriteSongs } from '~/data/readers/netease'
 import { imgProxy } from '~/logic'
-import { getFavoriteSongs } from '~/logic/netease'
 
 const { limit = 6 } = defineProps<{
   limit?: number

@@ -2,8 +2,8 @@
 import type { ThinkingRef } from '~/types'
 import META from 'virtual:thinking-meta'
 import { computed, ref } from 'vue'
+import { thinkingAssetUrl } from '~/data/readers/thinking'
 import { imgProxy, isDark } from '~/logic'
-import { thinkingAssetUrl } from '~/logic/thinking'
 
 const props = defineProps<{ item?: ThinkingRef, url?: string }>()
 

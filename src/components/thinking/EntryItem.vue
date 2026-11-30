@@ -1,8 +1,8 @@
 <script setup lang="ts">
 import type { ThinkingEntry } from '~/types'
 import { computed } from 'vue'
+import { formatEntryTime } from '~/data/readers/thinking'
 import { renderMarkdown } from '~/logic/markdown'
-import { formatEntryTime } from '~/logic/thinking'
 import RefCard from './RefCard.vue'
 
 const props = defineProps<{

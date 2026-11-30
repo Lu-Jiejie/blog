@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { useHead } from '@unhead/vue'
-import { getCollection } from '~/logic/collection'
+import { getCollection } from '~/data/readers/collection'
 
 useHead({
   title: '收藏 - Lu Jiejie',
