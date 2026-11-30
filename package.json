@@ -7,6 +7,7 @@
     "dev": "pnpm thinking:sync && vite --port 3333 --host",
     "thinking:sync": "tsx ./scripts/thinking-sync.ts",
     "thinking:add": "tsx ./scripts/thinking-add.ts",
+    "snapshot": "cross-env NODE_USE_ENV_PROXY=1 tsx ./scripts/snapshot/index.ts",
     "deploy": "gh workflow run deploy.yml --repo Lu-Jiejie/blog",
     "lint": "eslint .",
     "typecheck": "vue-tsc",
