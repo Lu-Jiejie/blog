@@ -2,6 +2,7 @@ allowBuilds:
   esbuild: true
   exifreader: true
   simple-git-hooks: true
+  workerd: true
 minimumReleaseAgeExclude:
   - '@iconify/json@2.2.485'
   - '@types/node@25.9.3'
