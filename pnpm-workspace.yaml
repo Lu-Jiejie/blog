@@ -1,7 +1,7 @@
 allowBuilds:
-  esbuild: set this to true or false
-  exifreader: set this to true or false
-  simple-git-hooks: set this to true or false
+  esbuild: true
+  exifreader: true
+  simple-git-hooks: true
 minimumReleaseAgeExclude:
   - '@iconify/json@2.2.485'
   - '@types/node@25.9.3'
