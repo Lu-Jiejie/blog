@@ -1,9 +1,16 @@
 name: Deploy
 
 on:
-  # 只手动发布：Actions 页面 Run workflow，或 gh workflow run deploy.yml
-  # 以后把外部数据改成构建时抓取后，这里再加一条 schedule（每天跑一次）即可
+  # 手动发布：Actions 页面 Run workflow，或 pnpm deploy
   workflow_dispatch:
+    inputs:
+      sync:
+        description: 顺便刷新外部数据快照
+        type: boolean
+        default: false
+  # 每天 20:17 UTC（北京时间 04:17）抓一次数据并发布
+  schedule:
+    - cron: '17 20 * * *'
 
 # 同时只跑一次，后来的取消还在跑的
 concurrency:
@@ -11,7 +18,7 @@ concurrency:
   cancel-in-progress: true
 
 permissions:
-  contents: read
+  contents: write
 
 jobs:
   deploy:
@@ -28,6 +35,31 @@ jobs:
           cache: pnpm
 
       - run: pnpm install --frozen-lockfile
+
+      - name: Refresh data snapshots
+        if: github.event_name == 'schedule' || inputs.sync
+        run: pnpm snapshot
+        env:
+          STEAM_ID: ${{ secrets.STEAM_ID }}
+          STEAM_KEY: ${{ secrets.STEAM_KEY }}
+          BANGUMI_ID: ${{ secrets.BANGUMI_ID }}
+          BANGUMI_USER_AGENT: ${{ secrets.BANGUMI_USER_AGENT }}
+          NETEASE_FAVORITE_ID: ${{ secrets.NETEASE_FAVORITE_ID }}
+          GITHUB_USERNAME: ${{ secrets.SNAPSHOT_GITHUB_USERNAME || 'Lu-Jiejie' }}
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Commit snapshots
+        if: github.event_name == 'schedule' || inputs.sync
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          if git diff --quiet -- data public; then
+            echo '数据没有变化，跳过提交'
+            exit 0
+          fi
+          git add data public
+          git commit -m 'chore: refresh data snapshots [skip ci]'
+          git push
 
       - run: pnpm run build
 
