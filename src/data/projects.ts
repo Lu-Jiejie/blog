@@ -6,6 +6,8 @@ export interface Project {
   icon_dark?: string
   icon_css?: string
   icon_hover_css?: string
+  /** 字形图标的字号，覆盖默认的 1.875rem；个别图标自带的留白不一样，视觉上会显大 */
+  glyph_size?: string
   category: string
 }
 export type Projects = Record<string, Project[]>
@@ -89,7 +91,6 @@ export const projectsData: Project[] = [
     description: 'Access your recent projects easily.',
     icon: 'project_icons/recent-project.png',
     icon_dark: 'project_icons/recent-project@dark.png',
-    icon_css: 'grayscale contrast-50 op-60 dark:contrast-20',
     icon_hover_css: 'grayscale-0 contrast-100 op-100 dark:contrast-100',
     category: 'Raycast Extensions',
   },
@@ -98,7 +99,6 @@ export const projectsData: Project[] = [
     link: 'https://github.com/Lu-Jiejie/raycast-multi-translate',
     description: 'Translate text using multiple translate services',
     icon: 'project_icons/multi-translate.png',
-    icon_css: 'grayscale op-50 dark:op-70',
     icon_hover_css: 'grayscale-0 op-100',
     category: 'Raycast Extensions',
   },
@@ -107,7 +107,6 @@ export const projectsData: Project[] = [
     link: 'https://github.com/Lu-Jiejie/raycast-trending',
     description: 'A Raycast extension for exploring trending content and more.',
     icon: 'project_icons/trending.png',
-    icon_css: 'grayscale contrast-80 op-60',
     icon_hover_css: 'grayscale-0 contrast-100 op-100',
     category: 'Raycast Extensions',
   },
@@ -148,6 +147,7 @@ export const projectsData: Project[] = [
     link: 'https://github.com/Lu-Jiejie/UserScript/tree/main/packages/south-multiply',
     description: 'Enhance experience of South-Plus website.',
     icon: 'i-simple-icons-tampermonkey',
+    glyph_size: '1.5rem',
     icon_hover_css: 'color-green-600 op-100',
     category: 'User Scripts',
   },
@@ -156,7 +156,6 @@ export const projectsData: Project[] = [
     link: 'https://github.com/Lu-Jiejie/fuck-or-not',
     description: 'A website to analyze image attractiveness using AI.',
     icon: 'i-fxemoji-nooneunder18symbol',
-    icon_css: 'saturate-0 dark:brightness-300',
     icon_hover_css: 'saturate-100 dark:brightness-100 op-100',
     category: 'Other Projects',
   },
@@ -165,7 +164,6 @@ export const projectsData: Project[] = [
     link: 'https://github.com/Lu-Jiejie/flow-launcher-multi-translate',
     description: 'Translate text using multiple translate services in Flow Launcher.',
     icon: 'project_icons/multi-translate.png',
-    icon_css: 'grayscale op-50 dark:op-70',
     icon_hover_css: 'grayscale-0 op-100',
     category: 'Other Projects',
   },
