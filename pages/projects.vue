@@ -1,6 +1,6 @@
 <script setup lang="ts">
-import type { Projects } from '~/data/projects'
-import { projectsData } from '~/data/projects'
+import type { Projects } from '~/types'
+import { projectsData } from '@data/manual/projects'
 
 const projects = projectsData.reduce<Projects>((acc, project) => {
   (acc[project.category] ||= []).push(project)

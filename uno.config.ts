@@ -10,7 +10,7 @@ import {
   transformerDirectives,
 } from 'unocss'
 
-import { projectsData } from './src/data/projects'
+import { projectsData } from './data/manual/projects'
 
 const projectIcons = projectsData
   .map(item => item.icon)

@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import type { Projects } from '~/data/projects'
+import type { Projects } from '~/types'
 import { computed } from 'vue'
 import { isDark } from '~/logic'
 

@@ -128,7 +128,7 @@ export async function syncSteam(): Promise<void> {
   const id = requireEnv('STEAM_ID')
   const key = requireEnv('STEAM_KEY')
 
-  const previous = await readJson<{ games?: SteamGame[] }>('data/steam/api.json')
+  const previous = await readJson<{ games?: SteamGame[] }>('data/snapshots/steam.json')
   const cachedTitles = new Map<number, string>(
     (previous?.games ?? []).map(game => [game.id, game.name]),
   )
@@ -152,7 +152,7 @@ export async function syncSteam(): Promise<void> {
     }
   })
 
-  const changed = await writeJson('data/steam/api.json', {
+  const changed = await writeJson('data/snapshots/steam.json', {
     syncedAt: new Date().toISOString(),
     user,
     games: games.sort((a, b) => b.timeLastPlayed - a.timeLastPlayed),

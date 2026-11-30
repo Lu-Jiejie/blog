@@ -19,41 +19,7 @@ import { defineConfig } from 'vite'
 import VueRouter from 'vue-router/vite'
 import extractToc from './scripts/extractToc'
 import { slugify } from './scripts/slugify'
-import { loadSteamData } from './scripts/steam-data'
 import { loadThinkingEntries, loadThinkingMeta } from './scripts/thinking-data'
-
-const STEAM_VIRTUAL_ID = 'virtual:steam'
-const STEAM_RESOLVED_ID = '\0virtual:steam'
-
-function steamData(): Plugin {
-  return {
-    name: 'steam-data',
-    resolveId(id) {
-      if (id === STEAM_VIRTUAL_ID)
-        return STEAM_RESOLVED_ID
-      return undefined
-    },
-    load(id) {
-      if (id !== STEAM_RESOLVED_ID)
-        return undefined
-      return `export default ${JSON.stringify(loadSteamData(__dirname))}`
-    },
-    configureServer(server) {
-      const dir = path.resolve(__dirname, 'data/steam')
-      server.watcher.add(dir)
-      const reload = (changed: string) => {
-        if (!path.resolve(changed).startsWith(dir))
-          return
-        const mod = server.moduleGraph.getModuleById(STEAM_RESOLVED_ID)
-        if (mod)
-          server.moduleGraph.invalidateModule(mod)
-      }
-      server.watcher.on('add', reload)
-      server.watcher.on('change', reload)
-      server.watcher.on('unlink', reload)
-    },
-  }
-}
 
 // 随想数据就在这个仓库里：data/thinking/<日期>.md 是人写的源文件，
 // 抓下来的元数据缓存在 data/thinking/meta/，构建时合成一份走虚拟模块
@@ -63,13 +29,12 @@ const THINKING_RESOLVED_ID = '\0virtual:thinking'
 const THINKING_META_VIRTUAL_ID = 'virtual:thinking-meta'
 const THINKING_META_RESOLVED_ID = '\0virtual:thinking-meta'
 
-// 这些数据都是纯手写或机器抓好的快照，原样编译进构建产物，运行时不发请求
+// 机器抓好的快照，原样编译进构建产物，运行时不发请求；人写的数据直接在代码里 import
 const JSON_DATA_MODULES: Record<string, string> = {
-  'virtual:collection': 'data/collection.json',
-  'virtual:bangumi': 'data/bangumi.json',
-  'virtual:netease': 'data/netease.json',
-  'virtual:bilibili': 'data/bilibili.json',
-  'virtual:github': 'data/github.json',
+  'virtual:steam': 'data/snapshots/steam.json',
+  'virtual:bangumi': 'data/snapshots/bangumi.json',
+  'virtual:netease': 'data/snapshots/netease.json',
+  'virtual:github': 'data/snapshots/github.json',
 }
 
 function jsonData(): Plugin {
@@ -170,6 +135,7 @@ export default defineConfig({
   resolve: {
     alias: {
       '~/': `${path.resolve(__dirname, 'src')}/`,
+      '@data/': `${path.resolve(__dirname, 'data')}/`,
     },
   },
   server: {
@@ -212,8 +178,6 @@ export default defineConfig({
     thinkingData(),
 
     jsonData(),
-
-    steamData(),
 
     UnoCSS(),
 

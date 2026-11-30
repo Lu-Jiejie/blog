@@ -1,9 +1,9 @@
 <script setup lang="ts">
 import type { OverlayScrollbars } from 'overlayscrollbars'
 import type { MidiTrack } from '~/types'
+import { tracks } from '@data/manual/tracks'
 import { onClickOutside } from '@vueuse/core'
 import { computed, nextTick, onMounted, onUnmounted, ref, watch } from 'vue'
-import { tracks } from '~/data/tracks'
 import { useMidiPlayer } from '~/logic/useMidiPlayer'
 
 const {

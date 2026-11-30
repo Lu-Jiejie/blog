@@ -92,6 +92,47 @@ export interface SteamGame {
   kind?: 'steam' | 'shortcut'
 }
 
+/** 机器抓的 Steam 快照（data/snapshots/steam.json） */
+export interface SteamSnapshot {
+  syncedAt?: string
+  user?: SteamUser
+  games: SteamGame[]
+}
+
+/** 人写的补录条目：api 里没有的 id 只能从这里来 */
+export interface SteamManualEntry {
+  id: number
+  kind?: 'shortcut'
+  name?: string
+  playtime?: number
+  lastPlayed?: number
+  cover?: string
+  link?: string
+}
+
+/** data/manual/steam.ts 的形状 */
+export interface SteamManual {
+  /** appid → 中文名覆盖，对抓取到的和补录的都生效 */
+  names?: Record<string, string>
+  entries?: SteamManualEntry[]
+  hidden?: number[]
+}
+
+export interface Project {
+  name: string
+  link: string
+  description: string
+  icon: string
+  icon_dark?: string
+  icon_css?: string
+  icon_hover_css?: string
+  /** 字形图标的字号，覆盖默认的 1.875rem；个别图标自带的留白不一样，视觉上会显大 */
+  glyph_size?: string
+  category: string
+}
+
+export type Projects = Record<string, Project[]>
+
 export interface BangumiAnime {
   id: number
   date: string

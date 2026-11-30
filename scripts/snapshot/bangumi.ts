@@ -41,6 +41,6 @@ export async function syncBangumi(): Promise<void> {
       updated_at: item.updated_at,
     }))
 
-  const changed = await writeJson('data/bangumi.json', watching)
+  const changed = await writeJson('data/snapshots/bangumi.json', watching)
   log('bangumi', `${watching.length} 部在追${changed ? '，已更新' : '，无变化'}`)
 }

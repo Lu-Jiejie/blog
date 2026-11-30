@@ -8,20 +8,8 @@ declare module 'virtual:thinking-meta' {
   export default meta
 }
 
-declare module 'virtual:collection' {
-  const data: {
-    version: number
-    groups: Partial<import('~/types').Collection>
-  }
-  export default data
-}
-
 declare module 'virtual:steam' {
-  const data: {
-    syncedAt?: string
-    user?: import('~/types').SteamUser
-    games: import('~/types').SteamGame[]
-  }
+  const data: import('~/types').SteamSnapshot
   export default data
 }
 

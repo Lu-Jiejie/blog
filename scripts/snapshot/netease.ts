@@ -37,6 +37,6 @@ export async function syncNetease(): Promise<void> {
     score: 0,
   }))
 
-  const changed = await writeJson('data/netease.json', songs)
+  const changed = await writeJson('data/snapshots/netease.json', songs)
   log('netease', `${songs.length} 首红心${changed ? '，已更新' : '，无变化'}`)
 }

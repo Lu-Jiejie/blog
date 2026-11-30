@@ -129,7 +129,7 @@ export async function syncGithub(): Promise<void> {
     fetchLanguages(username, token),
   ])
 
-  const changed = await writeJson('data/github.json', {
+  const changed = await writeJson('data/snapshots/github.json', {
     syncedAt: new Date().toISOString(),
     contributions,
     languages,

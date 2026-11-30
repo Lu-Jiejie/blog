@@ -9,7 +9,7 @@ export const THINKING_DIR = 'data/thinking'
 /** 演示条目（gitignore）：只有 dev 会读，不写真实随想也能看卡片形态 */
 export const SAMPLE_DIR = 'data/thinking/sample'
 /** 抓取缓存：一条链接一个 json，按 url 指纹命名 */
-export const META_DIR = 'data/thinking/meta'
+export const META_DIR = 'data/cache/thinking/meta'
 /** 封面必须落地（豆瓣防盗链），放在 public 下同源直出 */
 export const PUBLIC_COVERS_DIR = 'public/thinking/covers'
 export const PUBLIC_FAVICONS_DIR = 'public/thinking/favicons'

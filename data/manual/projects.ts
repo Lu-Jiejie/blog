@@ -1,17 +1,6 @@
-export interface Project {
-  name: string
-  link: string
-  description: string
-  icon: string
-  icon_dark?: string
-  icon_css?: string
-  icon_hover_css?: string
-  /** 字形图标的字号，覆盖默认的 1.875rem；个别图标自带的留白不一样，视觉上会显大 */
-  glyph_size?: string
-  category: string
-}
-export type Projects = Record<string, Project[]>
+import type { Project } from '~/types'
 
+/** 项目条目：人写的。icon 是 UnoCSS 图标类，icon_css / icon_hover_css 会被 UnoCSS 扫到 */
 export const projectsData: Project[] = [
   {
     name: 'bili-live-listener',
