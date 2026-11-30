@@ -1,37 +1,14 @@
 <script setup lang="ts">
-import { computed, onMounted, ref } from 'vue'
-import { getGithubCDNUrl, imgProxy } from '~/logic'
-
-interface AnimeItem {
-  id: number
-  date: string
-  name: string
-  name_cn: string
-  summary: string
-  tags: {
-    name: string
-    count: number
-  }[]
-  pic: string
-  updated_at: string
-}
-
-type BangumiInfo = AnimeItem[]
+import { computed } from 'vue'
+import { imgProxy } from '~/logic'
+import { getWatchingAnime } from '~/logic/bangumi'
 
 const { limit = 6 } = defineProps<{
   limit?: number
 }>()
 
-const API = getGithubCDNUrl({
-  owner: 'Lu-Jiejie',
-  repo: 'static',
-  path: 'data/bangumi/watching.json',
-})
-
-const animeData = ref<BangumiInfo | null>(null)
-const isLoading = ref(true)
-
-const prepared = computed(() => animeData.value !== null)
+const animeData = getWatchingAnime()
+const prepared = animeData.length > 0
 
 // 卡片只放得下几个标签，取全站标记数最多的前六个；老数据没有 count 时保持原顺序
 const TAG_LIMIT = 6
@@ -39,9 +16,7 @@ const TAG_LIMIT = 6
 const SEASON_TAG = /^\d{4}\s*(?:年|$)/
 
 const watchingList = computed(() => {
-  if (!animeData.value)
-    return []
-  return animeData.value.slice(0, limit).map(item => ({
+  return animeData.slice(0, limit).map(item => ({
     ...item,
     topTags: [...(item.tags ?? [])]
       .filter(tag => !SEASON_TAG.test(tag.name))
@@ -50,29 +25,6 @@ const watchingList = computed(() => {
       .map(tag => tag.name),
   }))
 })
-
-async function fetchBangumi() {
-  try {
-    isLoading.value = true
-    const response = await fetch(API)
-    if (!response.ok)
-      throw new Error('Network response was not ok')
-    const data = await response.json()
-    animeData.value = data as BangumiInfo
-    return data
-  }
-  catch (err) {
-    console.error('Failed to fetch bangumi:', err)
-    return null
-  }
-  finally {
-    isLoading.value = false
-  }
-}
-
-onMounted(async () => {
-  await fetchBangumi()
-})
 </script>
 
 <template>
@@ -80,7 +32,7 @@ onMounted(async () => {
   <CardTemplate
     title="我最近看过的动画"
     icon="i-mingcute-video-fill color-hex-4065ba"
-    :prepared="!isLoading && prepared"
+    :prepared="prepared"
   >
     <template v-if="prepared">
       <div grid="~ cols-1 sm:cols-2 gap-x-3 gap-y-1">

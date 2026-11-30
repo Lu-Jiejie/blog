@@ -1,24 +1,18 @@
 <script setup lang="ts">
 import { useHead } from '@unhead/vue'
-import NProgress from 'nprogress'
-import { computed, ref, watch } from 'vue'
-import { formatHours, playedGames, useSteamGames } from '~/composables/useSteamGames'
+import { computed, ref } from 'vue'
 import { formatLocaleDate, imgProxy } from '~/logic'
+import { formatHours, getSteamGames, playedGames } from '~/logic/steam'
 
 useHead({
   title: '游戏记录 - 鹿解解',
 })
 
-const { games, isLoading, hasError, prepared } = useSteamGames()
+const games = getSteamGames()
 
 const sortBy = ref<'recent' | 'longest'>('recent')
 
-const played = computed(() => playedGames(games.value))
-
-if (!import.meta.env.SSR) {
-  // 数据请求不在路由切换里，nprogress 得自己开关一次：只在顶上走一条细线，不占版面
-  watch(isLoading, loading => (loading ? NProgress.start() : NProgress.done()), { immediate: true })
-}
+const played = computed(() => playedGames(games))
 
 const list = computed(() => {
   return sortBy.value === 'longest'
@@ -64,76 +58,67 @@ const lastPlayed = (game: (typeof played.value)[number]) => formatLocaleDate(gam
   </div>
 
   <!-- 列表不用 .prose：它会给 img 加 width:100%，封面会被拉成一条 -->
-  <!-- 不放占位：数据到了整体淡入，顶上那条 nprogress 负责"还在读"的反馈 -->
-  <div class="list-wrap" :class="prepared && !hasError && 'is-ready'" select-none>
-    <span class="sr-only" role="status">{{ prepared ? '游戏记录已载入' : '正在载入游戏记录' }}</span>
+  <div class="list-wrap" select-none>
+    <!-- 统计居中成一组，排序单独一行靠右 -->
+    <div class="stats">
+      <div class="stat">
+        <span class="stat-num">{{ list.length }}</span>
+        <span class="stat-label">款游戏</span>
+      </div>
+      <span class="stat-divider" />
+      <div class="stat">
+        <span class="stat-num">{{ totalHours }}</span>
+        <span class="stat-label">小时</span>
+      </div>
+    </div>
 
-    <p v-if="hasError" py-12 text-center text-[var(--c-text-muted)]>
-      暂时读不到 Steam 数据。
-    </p>
+    <div class="sort-bar">
+      <template v-for="(option, index) in (['recent', 'longest'] as const)" :key="option">
+        <span v-if="index > 0" class="sort-sep" aria-hidden="true">/</span>
+        <button
+          class="sort-btn"
+          :class="sortBy === option ? 'is-active' : 'text-[var(--c-text-faint)]'"
+          @click="sortBy = option"
+        >
+          {{ option === 'recent' ? '最近游玩' : '游玩时长' }}
+        </button>
+      </template>
+    </div>
 
-    <template v-else-if="prepared">
-      <!-- 统计居中成一组，排序单独一行靠右 -->
-      <div class="stats">
-        <div class="stat">
-          <span class="stat-num">{{ list.length }}</span>
-          <span class="stat-label">款游戏</span>
+    <!-- key 绑 sortBy：换排序时整列重建，否则位置未变的行不会重播入场动画 -->
+    <div :key="sortBy">
+      <section v-for="group in groups" :key="group.year" class="group">
+        <h2
+          v-if="group.year" class="group-head"
+          slide-enter
+          :style="{ '--enter-stage': group.stage, '--enter-step': '30ms' }"
+        >
+          <span class="group-label">{{ group.year }}</span>
+          <span class="group-rule" />
+          <span class="group-count">{{ group.items.length }} 款</span>
+        </h2>
+
+        <div
+          v-for="(item, idx) in group.items" :key="item.id"
+          slide-enter
+          :style="{ '--enter-stage': group.stage + (group.year ? 1 : 0) + idx, '--enter-step': '30ms' }"
+        >
+          <UiLink :title="item.name" :href="item.link" external class="game-row">
+            <img
+              :src="imgProxy(item.icon)" alt="cover"
+              class="game-cover"
+            >
+            <span class="game-body">
+              <span class="game-name">{{ item.name }}</span>
+              <span class="game-date">{{ lastPlayed(item) }}</span>
+            </span>
+            <span class="game-hours">
+              {{ formatHours(item.playtimeForever) }}<span class="hours-unit">小时</span>
+            </span>
+          </UiLink>
         </div>
-        <span class="stat-divider" />
-        <div class="stat">
-          <span class="stat-num">{{ totalHours }}</span>
-          <span class="stat-label">小时</span>
-        </div>
-      </div>
-
-      <div class="sort-bar">
-        <template v-for="(option, index) in (['recent', 'longest'] as const)" :key="option">
-          <span v-if="index > 0" class="sort-sep" aria-hidden="true">/</span>
-          <button
-            class="sort-btn"
-            :class="sortBy === option ? 'is-active' : 'text-[var(--c-text-faint)]'"
-            @click="sortBy = option"
-          >
-            {{ option === 'recent' ? '最近游玩' : '游玩时长' }}
-          </button>
-        </template>
-      </div>
-
-      <!-- key 绑 sortBy：换排序时整列重建，否则位置未变的行不会重播入场动画 -->
-      <div :key="sortBy">
-        <section v-for="group in groups" :key="group.year" class="group">
-          <h2
-            v-if="group.year" class="group-head"
-            slide-enter
-            :style="{ '--enter-stage': group.stage, '--enter-step': '30ms' }"
-          >
-            <span class="group-label">{{ group.year }}</span>
-            <span class="group-rule" />
-            <span class="group-count">{{ group.items.length }} 款</span>
-          </h2>
-
-          <div
-            v-for="(item, idx) in group.items" :key="item.id"
-            slide-enter
-            :style="{ '--enter-stage': group.stage + (group.year ? 1 : 0) + idx, '--enter-step': '30ms' }"
-          >
-            <UiLink :title="item.name" :href="item.link" external class="game-row">
-              <img
-                :src="imgProxy(item.icon)" alt="cover"
-                class="game-cover"
-              >
-              <span class="game-body">
-                <span class="game-name">{{ item.name }}</span>
-                <span class="game-date">{{ lastPlayed(item) }}</span>
-              </span>
-              <span class="game-hours">
-                {{ formatHours(item.playtimeForever) }}<span class="hours-unit">小时</span>
-              </span>
-            </UiLink>
-          </div>
-        </section>
-      </div>
-    </template>
+      </section>
+    </div>
   </div>
 </template>
 
@@ -275,18 +260,4 @@ section > div + div {
 }
 
 /* 这一页不做悬停态：行是又密又长的列表，任何高亮都会跳，靠封面和文字本身足够读 */
-/* 数据到了整体淡入；读数据期间不占位，只靠顶部那条 nprogress 细线示意 */
-.list-wrap.is-ready {
-  animation: fade-in 0.4s ease both;
-}
-
-@keyframes fade-in {
-  from {
-    opacity: 0;
-  }
-
-  to {
-    opacity: 1;
-  }
-}
 </style>

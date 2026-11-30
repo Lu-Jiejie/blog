@@ -1,52 +1,10 @@
 <script setup lang="ts">
 import type { OverlayScrollbars } from 'overlayscrollbars'
-import { computed, onBeforeUnmount, onMounted, ref } from 'vue'
-import { getGithubCDNUrl } from '~/logic'
+import { computed, onBeforeUnmount, ref } from 'vue'
+import { getContributions } from '~/logic/github'
 
-interface ContributionDay {
-  date: string
-  count: number
-  level: number
-}
-
-interface ContributionsInfo {
-  total: number
-  weeks: ContributionDay[][]
-}
-
-const API = getGithubCDNUrl({
-  owner: 'Lu-Jiejie',
-  repo: 'static',
-  path: 'data/github/lastYearContributions.json',
-})
-
-const contributions = ref<ContributionsInfo | null>(null)
-const isLoading = ref(true)
-
-async function fetchContributions() {
-  try {
-    isLoading.value = true
-    const response = await fetch(API)
-    if (!response.ok) {
-      throw new Error(`HTTP error! status: ${response.status}`)
-    }
-
-    const data = (await response.json()) as ContributionsInfo
-    contributions.value = data
-    return data
-  }
-  catch (error) {
-    console.error('Failed to fetch contributions:', error)
-    return null
-  }
-  finally {
-    isLoading.value = false
-  }
-}
-
-const prepared = computed(() => {
-  return contributions.value !== null
-})
+const contributions = getContributions()
+const prepared = contributions.weeks.length > 0
 
 const scrollbarOptions = {
   scrollbars: {
@@ -63,7 +21,7 @@ const fade = ref<'' | 'fade-left' | 'fade-right' | 'fade-both'>('')
 // 内容是否溢出：溢出时才给滚动条留出高度，没溢出时不留空白
 const hasOverflow = ref(false)
 
-const weeks = computed(() => contributions.value?.weeks ?? [])
+const weeks = computed(() => contributions.weeks)
 
 const hoverLabel = computed(() => {
   if (!hover.value)
@@ -157,10 +115,6 @@ function handleScrollbarInitialized(instance: OverlayScrollbars) {
   resizeObserver.observe(viewport)
 }
 
-onMounted(() => {
-  fetchContributions()
-})
-
 onBeforeUnmount(() => {
   viewportEl?.removeEventListener('scroll', onScroll)
   viewportEl = null
@@ -171,9 +125,9 @@ onBeforeUnmount(() => {
 
 <template>
   <CardTemplate
-    :title="prepared ? `过去一年在 GitHub 上的 ${contributions?.total} 次贡献` : '过去一年在 GitHub 上的贡献'"
+    :title="prepared ? `过去一年在 GitHub 上的 ${contributions.total} 次贡献` : '过去一年在 GitHub 上的贡献'"
     icon="i-simple-icons-github"
-    :prepared="!isLoading && prepared"
+    :prepared="prepared"
   >
     <div v-if="prepared" class="heatmap" :class="{ 'heatmap--scroll': hasOverflow }">
       <div class="shell" :class="fade">
@@ -189,7 +143,7 @@ onBeforeUnmount(() => {
 
             <div class="grid" @pointerleave="hover = null">
               <div
-                v-for="(week, weekIndex) in contributions?.weeks"
+                v-for="(week, weekIndex) in contributions.weeks"
                 :key="weekIndex"
                 class="col"
               >

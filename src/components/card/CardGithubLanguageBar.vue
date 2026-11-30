@@ -1,32 +1,12 @@
 <script setup lang="ts">
-import { computed, onMounted, ref } from 'vue'
-import { getGithubCDNUrl } from '~/logic'
+import { computed } from 'vue'
+import { getLanguages } from '~/logic/github'
 
-type LanguageDistribution = Record<string, {
-  bytes: number
-  color: string
-  percentage: number
-}>
-
-const API = getGithubCDNUrl({
-  owner: 'Lu-Jiejie',
-  repo: 'static',
-  path: 'data/github/languageDistribution.json',
-})
-
-const languageData = ref<LanguageDistribution | null>(null)
-const isLoading = ref(true)
-
-const prepared = computed(() => {
-  return languageData.value !== null
-})
+const languageData = getLanguages()
+const prepared = Object.keys(languageData).length > 0
 
 const sortedLanguages = computed(() => {
-  if (!languageData.value) {
-    return []
-  }
-
-  return Object.entries(languageData.value)
+  return Object.entries(languageData)
     .sort((a, b) => b[1].bytes - a[1].bytes)
 })
 
@@ -40,37 +20,13 @@ const widths = computed(() => {
   const sum = weights.reduce((acc, weight) => acc + weight, 0)
   return weights.map(weight => (sum === 0 ? 0 : (weight / sum) * 100))
 })
-
-async function fetchLanguageDistribution() {
-  try {
-    isLoading.value = true
-    const response = await fetch(API)
-    if (!response.ok) {
-      throw new Error(`HTTP error! status: ${response.status}`)
-    }
-    const res = (await response.json()) as LanguageDistribution
-    languageData.value = res
-    return res
-  }
-  catch (err) {
-    console.error('Failed to fetch language distribution:', err)
-    return null
-  }
-  finally {
-    isLoading.value = false
-  }
-}
-
-onMounted(async () => {
-  await fetchLanguageDistribution()
-})
 </script>
 
 <template>
   <CardTemplate
     title="GitHub 语言分布"
     icon="i-simple-icons-github"
-    :prepared="!isLoading && prepared"
+    :prepared="prepared"
   >
     <template v-if="prepared">
       <div flex flex-col gap-3>

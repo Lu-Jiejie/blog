@@ -70,3 +70,62 @@ export interface CollectionItem {
 }
 
 export type Collection = Record<CollectionType, CollectionItem[]>
+
+export interface SteamUser {
+  id: string
+  name: string
+  avatar: string
+  createdTime: number
+  lastLogOffTime: number
+}
+
+export interface SteamGame {
+  id: number
+  /** 中文游戏名；拿不到中文时是 Steam 上的原名 */
+  name: string
+  playtimeForever: number
+  timeLastPlayed: number
+  icon: string
+  /** 商店页，非 Steam 条目是手写的资料页 */
+  link: string
+  /** shortcut：非 Steam 游戏（模拟器、家庭自制），没有商店页 */
+  kind?: 'steam' | 'shortcut'
+}
+
+export interface BangumiAnime {
+  id: number
+  date: string
+  name: string
+  name_cn: string
+  summary: string
+  tags: { name: string, count: number }[]
+  pic: string
+  updated_at: string
+}
+
+export interface GithubContributionDay {
+  date: string
+  count: number
+  level: number
+}
+
+export interface GithubContributions {
+  total: number
+  weeks: GithubContributionDay[][]
+}
+
+export type GithubLanguages = Record<string, {
+  bytes: number
+  color: string
+  percentage: number
+}>
+
+export interface NeteaseSong {
+  name: string
+  artist: string
+  album: string
+  pic: string
+  id: number
+  url: string
+  score: number
+}

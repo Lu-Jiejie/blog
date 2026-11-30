@@ -1,15 +1,15 @@
 <script setup lang="ts">
 import { computed } from 'vue'
-import { formatHours, playedGames, useSteamGames } from '~/composables/useSteamGames'
 import { formatDate, imgProxy } from '~/logic'
+import { formatHours, getSteamGames, playedGames } from '~/logic/steam'
 
 const { limit = 6 } = defineProps<{
   limit?: number
 }>()
 
-const { games, prepared } = useSteamGames()
+const games = getSteamGames()
 
-const all = computed(() => playedGames(games.value))
+const all = computed(() => playedGames(games))
 const visible = computed(() => all.value.slice(0, limit))
 </script>
 
@@ -17,7 +17,7 @@ const visible = computed(() => all.value.slice(0, limit))
   <CardTemplate
     title="我最近玩的游戏"
     icon="i-simple-icons-steam color-hex-04699D"
-    :prepared="prepared"
+    :prepared="visible.length > 0"
     :more-to="all.length > limit ? '/game-playlog' : undefined"
   >
     <!-- 结构与 /game-playlog 同一套：封面 / 名称 + 日期 / 右侧衬线时长，行间一条发丝线 -->

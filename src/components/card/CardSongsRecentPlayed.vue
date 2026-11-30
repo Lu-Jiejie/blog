@@ -1,71 +1,23 @@
 <script setup lang="ts">
-import { computed, onMounted, ref } from 'vue'
-import { getGithubCDNUrl, imgProxy } from '~/logic'
-
-interface MusicItem {
-  name: string
-  artist: string
-  album: string
-  pic: string
-  id: number
-  url: string
-  score: number
-}
+import { computed } from 'vue'
+import { imgProxy } from '~/logic'
+import { getFavoriteSongs } from '~/logic/netease'
 
 const { limit = 6 } = defineProps<{
   limit?: number
 }>()
 
-const API = getGithubCDNUrl({
-  owner: 'Lu-Jiejie',
-  repo: 'static',
-  path: 'data/netease/favorite.json',
-})
+const musicData = getFavoriteSongs()
+const prepared = musicData.length > 0
 
-const musicData = ref<MusicItem[] | null>(null)
-const isLoading = ref(true)
-
-const prepared = computed(() => {
-  return musicData.value !== null
-})
-
-async function fetchMusicList() {
-  try {
-    isLoading.value = true
-    const response = await fetch(API)
-    if (!response.ok) {
-      throw new Error(`HTTP error! status: ${response.status}`)
-    }
-    const res = (await response.json()) as MusicItem[]
-    musicData.value = res
-    return res
-  }
-  catch (err) {
-    console.error('Failed to fetch music list:', err)
-    return null
-  }
-  finally {
-    isLoading.value = false
-  }
-}
-
-const list = computed(() => {
-  if (!musicData.value) {
-    return []
-  }
-  return musicData.value.slice(0, limit)
-})
-
-onMounted(async () => {
-  await fetchMusicList()
-})
+const list = computed(() => musicData.slice(0, limit))
 </script>
 
 <template>
   <CardTemplate
     title="我最近喜欢的音乐"
     icon="i-simple-icons-neteasecloudmusic color-hex-FC3D49"
-    :prepared="!isLoading && prepared"
+    :prepared="prepared"
   >
     <template v-if="prepared">
       <div class="wall">
