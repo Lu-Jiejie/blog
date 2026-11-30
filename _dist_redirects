@@ -3,3 +3,6 @@
 
 /github https://github.com/lu-jiejie 301
 /gh https://github.com/lu-jiejie 301
+
+# 静态站兜底：深链接直接刷新时交给前端路由（必须放最后一条）
+/* /index.html 200
