@@ -15,3 +15,6 @@ public/assets/fonts
 
 src/photos/backup/*
 .claude/
+
+data/thinking/sample/
+public/thinking/sample-covers/

@@ -1,8 +1,8 @@
 <script setup lang="ts">
 import type { ThinkingEntry } from '~/types'
 import { computed } from 'vue'
-import { formatEntryTime } from '~/composables/useThinking'
 import { renderMarkdown } from '~/logic/markdown'
+import { formatEntryTime } from '~/logic/thinking'
 import RefCard from './RefCard.vue'
 
 const props = defineProps<{
@@ -20,13 +20,13 @@ const html = computed(() => (props.entry.text ? renderMarkdown(props.entry.text)
     :style="{ '--enter-stage': index ?? 0, '--enter-step': '40ms' }"
   >
     <time class="entry-time" :datetime="entry.timestamp">
-      {{ formatEntryTime(entry.timestamp) }}
+      {{ formatEntryTime(entry.timestamp, entry.time) }}
     </time>
 
     <div class="entry-main">
       <!-- 正文是运行时渲染的 markdown（见 logic/markdown.ts），已关掉原始 HTML -->
       <div v-if="html" class="entry-text" v-html="html" />
-      <RefCard v-if="entry.ref" :item="entry.ref" />
+      <RefCard v-for="ref in entry.refs ?? []" :key="ref.url" :item="ref" />
     </div>
   </article>
 </template>

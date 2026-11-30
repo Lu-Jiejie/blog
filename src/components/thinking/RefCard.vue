@@ -1,19 +1,24 @@
 <script setup lang="ts">
 import type { ThinkingRef } from '~/types'
+import META from 'virtual:thinking-meta'
 import { computed, ref } from 'vue'
-import { thinkingAssetUrl } from '~/composables/useThinking'
 import { imgProxy, isDark } from '~/logic'
+import { thinkingAssetUrl } from '~/logic/thinking'
 
-const props = defineProps<{ item: ThinkingRef }>()
+const props = defineProps<{ item?: ThinkingRef, url?: string }>()
 
-// quote 但没有摘录时按普通卡片渲染，免得留一个空引文框
-const isRepo = computed(() => props.item.type === 'repo')
+// 两种用法：随想和文章里传 url（数据来自构建期注入的表），别处直接传现成的 item
+const item = computed<ThinkingRef>(() => props.item
+  ?? (props.url ? META[props.url] : undefined)
+  ?? { type: 'link', url: props.url ?? '' })
+
+const isRepo = computed(() => item.value.type === 'repo')
 // 普通网页链接用大标题版；reading（在读的书）也走这版，它同样没有海报
-const isPlainLink = computed(() => props.item.type === 'link' || props.item.type === 'reading')
+const isPlainLink = computed(() => item.value.type === 'link' || item.value.type === 'reading')
 
 const host = computed(() => {
   try {
-    return new URL(props.item.url).hostname.replace(/^www\./, '')
+    return new URL(item.value.url).hostname.replace(/^www\./, '')
   }
   catch {
     return ''
@@ -22,7 +27,7 @@ const host = computed(() => {
 
 const pathParts = computed(() => {
   try {
-    return new URL(props.item.url).pathname.split('/').filter(Boolean)
+    return new URL(item.value.url).pathname.split('/').filter(Boolean)
   }
   catch {
     return [] as string[]
@@ -34,7 +39,7 @@ const isWiki = computed(() => /(?:^|\.)wikipedia\.org$/i.test(host.value))
 
 // 豆瓣的 favicon 也有防盗链，仓库里存了一份；其它站先问 DuckDuckGo 图标库，再退回站点根目录。
 // 非本地的一律过图片代理：体积小，而且代理带 CORS 头，才能读像素判断深浅
-const LOCAL_FAVICON = /(?:^|\.)douban\.com$/.test(host.value) ? thinkingAssetUrl('favicons/douban.ico') : ''
+const LOCAL_FAVICON = /(?:^|\.)douban\.com$/.test(host.value) ? thinkingAssetUrl('thinking/favicons/douban.ico') : ''
 
 const FAVICON_SOURCES = computed(() => {
   if (!host.value)
@@ -109,8 +114,8 @@ const repoName = computed(() => pathParts.value[1] ?? '')
 const title = computed(() => {
   // 仓库卡的大标题只放仓库名，owner 放在上面的 REPOSITORY 行里
   if (isRepo.value)
-    return repoName.value || props.item.title || props.item.url
-  const raw = props.item.title || props.item.url
+    return repoName.value || item.value.title || item.value.url
+  const raw = item.value.title || item.value.url
   // 维基百科抓不到 API 时会退回 og:title，尾巴上挂着「- 维基百科，自由的百科全书」
   return isWiki.value ? raw.replace(/\s*[-–—]\s*维基百科.*$/, '') : raw
 })
@@ -119,9 +124,9 @@ const title = computed(() => {
 const kindLine = computed(() => {
   if (isRepo.value)
     return `仓库${owner.value ? ` · ${owner.value}` : ''}`
-  if (props.item.type === 'music')
-    return props.item.subtitle ? `收听 · ${props.item.subtitle}` : '收听'
-  return props.item.subtitle || ''
+  if (item.value.type === 'music')
+    return item.value.subtitle ? `收听 · ${item.value.subtitle}` : '收听'
+  return item.value.subtitle || ''
 })
 
 /** GitHub 语言色，取不到就灰点 */
@@ -144,14 +149,14 @@ const LANGUAGE_COLORS: Record<string, string> = {
   'Dart': '#00b4ab',
 }
 
-const languageColor = computed(() => LANGUAGE_COLORS[props.item.subtitle ?? ''] ?? 'var(--c-border)')
+const languageColor = computed(() => LANGUAGE_COLORS[item.value.subtitle ?? ''] ?? 'var(--c-border)')
 
 // 视频站点的封面是 16:9 的，硬裁成方形会把画面切掉，所以单独给一档横版尺寸
 const isVideoHost = computed(() => /(?:^|\.)(?:bilibili\.com|youtube\.com|youtu\.be|vimeo\.com|douyin\.com)$/i.test(host.value))
 
 // 仓库里的封面已经按卡片尺寸存过了，只有外链（下载失败时留下的）才需要再过一遍代理缩图
-const localCover = computed(() => (props.item.cover ? thinkingAssetUrl(props.item.cover) : ''))
-const needsProxy = computed(() => /^https?:\/\//.test(props.item.cover ?? ''))
+const localCover = computed(() => (item.value.cover ? thinkingAssetUrl(item.value.cover) : ''))
+const needsProxy = computed(() => /^https?:\/\//.test(item.value.cover ?? ''))
 
 function thumbOf(width: number, height: number) {
   if (!localCover.value)
@@ -167,7 +172,7 @@ const wideThumb = computed(() => thumbOf(320, 180))
 const coverMode = computed<'poster' | 'wide' | 'square'>(() => {
   if (isVideoHost.value)
     return 'wide'
-  if (props.item.type === 'watched' || props.item.type === 'reading' || props.item.type === 'played')
+  if (item.value.type === 'watched' || item.value.type === 'reading' || item.value.type === 'played')
     return 'poster'
   return 'square'
 })
@@ -193,7 +198,7 @@ function hideBrokenCover(event: Event) {
   <!-- 仓库：REPOSITORY 行 + 右侧星数，大标题，底部语言色点，右侧方形 logo -->
   <a
     v-if="isRepo"
-    class="card card--repo"
+    class="card card--repo no-prose"
     :href="item.url"
     target="_blank"
     rel="noopener noreferrer"
@@ -228,7 +233,7 @@ function hideBrokenCover(event: Event) {
   <!-- 维基百科：辞条版式，左侧一道细线当旁注，标题用衬线，摘要多给一行 -->
   <a
     v-else-if="isWiki"
-    class="card card--wiki"
+    class="card card--wiki no-prose"
     :href="item.url"
     target="_blank"
     rel="noopener noreferrer"
@@ -252,7 +257,7 @@ function hideBrokenCover(event: Event) {
   <!-- 普通链接：无封面的标题 + 摘要 + 地球图标元信息行 -->
   <a
     v-else-if="isPlainLink"
-    class="card card--link"
+    class="card card--link no-prose"
     :href="item.url"
     target="_blank"
     rel="noopener noreferrer"
@@ -279,7 +284,7 @@ function hideBrokenCover(event: Event) {
   <!-- 影视 / 动画 / 音乐：左侧文字、右侧封面 -->
   <a
     v-else
-    class="card card--media"
+    class="card card--media no-prose"
     :href="item.url"
     target="_blank"
     rel="noopener noreferrer"
@@ -401,8 +406,13 @@ function hideBrokenCover(event: Event) {
   --uno: relative top-[1px] truncate;
 }
 
+/* 兜底的地球图标要和 favicon 同框同高，否则字形基线把它顶上去。
+   图标本身是 1em 见方，所以用 font-size 定尺寸，不必跟图标工具类抢 width/height */
 .card-meta-icon {
-  --uno: text-[0.9em];
+  --uno: relative top-[1px] block flex-shrink-0;
+
+  font-size: 0.875rem;
+  color: var(--c-text-faint);
 }
 
 /* 豆瓣评分单独压深一档，别和域名混成一片灰 */

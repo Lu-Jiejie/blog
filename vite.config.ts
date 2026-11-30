@@ -19,80 +19,65 @@ import { defineConfig } from 'vite'
 import VueRouter from 'vue-router/vite'
 import extractToc from './scripts/extractToc'
 import { slugify } from './scripts/slugify'
+import { loadThinkingEntries, loadThinkingMeta } from './scripts/thinking-data'
 
-// 随想数据在 static 仓库里，开发时直接读本地目录：
-// 不用先把 JSON 推到远端，也能看到跟前端联调一模一样的结果
-const THINKING_DATA_DIR = path.resolve(__dirname, '../static/data/thinking')
-const THINKING_SAMPLE_DIR = path.resolve(THINKING_DATA_DIR, 'sample')
+// 随想数据就在这个仓库里：data/thinking/<日期>.md 是人写的源文件，
+// 抓下来的元数据缓存在 data/thinking/meta/，构建时合成一份走虚拟模块
+// 直接编译进页面——线上不再有客户端拉取，抓取器也看得见。
+const THINKING_VIRTUAL_ID = 'virtual:thinking'
+const THINKING_RESOLVED_ID = '\0virtual:thinking'
+const THINKING_META_VIRTUAL_ID = 'virtual:thinking-meta'
+const THINKING_META_RESOLVED_ID = '\0virtual:thinking-meta'
 
-function readThinkingEntries(file: string): any[] {
-  try {
-    const raw = JSON.parse(fs.readFileSync(file, 'utf-8'))
-    return Array.isArray(raw) ? raw : raw?.entries ?? []
-  }
-  catch {
-    return []
-  }
-}
-
-// 目录里除了 JSON 还有抓下来的封面图，按后缀给对的 Content-Type
-const CONTENT_TYPES: Record<string, string> = {
-  '.json': 'application/json; charset=utf-8',
-  '.jpg': 'image/jpeg',
-  '.jpeg': 'image/jpeg',
-  '.png': 'image/png',
-  '.webp': 'image/webp',
-  '.gif': 'image/gif',
-  '.avif': 'image/avif',
-  '.ico': 'image/x-icon',
-}
-
-function thinkingLocalData(): Plugin {
+function thinkingData(): Plugin {
+  let includeSample = false
   return {
-    name: 'thinking-local-data',
-    apply: 'serve',
+    name: 'thinking-data',
+    configResolved(config) {
+      // sample 只进 dev 的预览数据，构建产物里永远只有真实随想
+      includeSample = config.command === 'serve'
+    },
+    resolveId(id) {
+      if (id === THINKING_VIRTUAL_ID)
+        return THINKING_RESOLVED_ID
+      if (id === THINKING_META_VIRTUAL_ID)
+        return THINKING_META_RESOLVED_ID
+      return undefined
+    },
+    async load(id) {
+      if (id === THINKING_RESOLVED_ID) {
+        const { entries, warnings } = await loadThinkingEntries(__dirname, includeSample)
+        // 只报警告不中断构建：格式写歪了不该让整站发不出去
+        for (const warning of warnings)
+          console.warn(`[thinking] ${warning}`)
+        return `export default ${JSON.stringify(entries)}`
+      }
+
+      // 正文里的引用卡按 url 查这张表，随想和文章共用同一份缓存
+      if (id === THINKING_META_RESOLVED_ID) {
+        const meta = await loadThinkingMeta(__dirname, includeSample)
+        return `export default ${JSON.stringify(meta)}`
+      }
+
+      return undefined
+    },
     configureServer(server) {
-      server.middlewares.use('/__thinking', (req, res) => {
-        const relative = decodeURIComponent((req.url ?? '/').split('?')[0]).replace(/^\/+/, '') || 'index.json'
-        const file = path.resolve(THINKING_DATA_DIR, relative)
-        const sampleFile = path.resolve(THINKING_SAMPLE_DIR, relative)
-
-        // 只允许读 data/thinking 下的文件，别把整个磁盘暴露出去
-        if (!file.startsWith(THINKING_DATA_DIR) || !sampleFile.startsWith(THINKING_SAMPLE_DIR)) {
-          res.statusCode = 403
-          res.end('forbidden')
+      // 源文件或 meta 缓存任一变动都重建模块，dev 里改 md 立刻能看到结果
+      const dir = path.resolve(__dirname, 'data/thinking')
+      server.watcher.add(dir)
+      const reload = (file: string) => {
+        if (!file.startsWith(dir))
           return
+        for (const id of [THINKING_RESOLVED_ID, THINKING_META_RESOLVED_ID]) {
+          const mod = server.moduleGraph.getModuleById(id)
+          if (mod)
+            server.moduleGraph.invalidateModule(mod)
         }
-
-        // 演示数据只在这里出现：真实条目 + 演示条目合在一起，
-        // 卡片的各种形态才都能看到；生产构建永远只读 index.json
-        if (relative === 'index.json') {
-          const devIndex = path.resolve(THINKING_DATA_DIR, 'index.dev.json')
-          if (fs.existsSync(devIndex)) {
-            const real = readThinkingEntries(file)
-            const seen = new Set(real.map(entry => entry.timestamp))
-            const entries = [...real, ...readThinkingEntries(devIndex).filter(entry => !seen.has(entry.timestamp))]
-              .sort((a, b) => String(b.timestamp).localeCompare(String(a.timestamp)))
-            res.setHeader('Content-Type', CONTENT_TYPES['.json'])
-            res.setHeader('Cache-Control', 'no-store')
-            res.end(JSON.stringify({ version: 1, count: entries.length, entries }))
-            return
-          }
-        }
-
-        let target = file
-        if (!fs.existsSync(target) && fs.existsSync(sampleFile))
-          target = sampleFile
-
-        if (!fs.existsSync(target)) {
-          res.statusCode = 404
-          res.end(`not found: ${relative}`)
-          return
-        }
-        res.setHeader('Content-Type', CONTENT_TYPES[path.extname(target).toLowerCase()] ?? 'application/octet-stream')
-        res.setHeader('Cache-Control', 'no-store')
-        res.end(fs.readFileSync(target))
-      })
+        server.ws.send({ type: 'full-reload' })
+      }
+      server.watcher.on('add', reload)
+      server.watcher.on('change', reload)
+      server.watcher.on('unlink', reload)
     },
   }
 }
@@ -147,7 +132,7 @@ export default defineConfig({
     ],
   },
   plugins: [
-    thinkingLocalData(),
+    thinkingData(),
 
     UnoCSS(),
 
@@ -252,6 +237,17 @@ export default defineConfig({
 
         // 代码复制
         md.use(MDCopyCode as any, {})
+
+        // 正文里写 ```ref <链接> 就是一张引用卡；数据构建期注入，运行时零请求
+        const fence = md.renderer.rules.fence!
+        md.renderer.rules.fence = (tokens, idx, options, env, self) => {
+          const token = tokens[idx]
+          if (token.info.trim() === 'ref') {
+            const url = token.content.trim().split(/\s+/)[0]
+            return /^https?:\/\//.test(url) ? `<RefCard url="${url}" />\n` : ''
+          }
+          return fence(tokens, idx, options, env, self)
+        }
       },
     }),
 

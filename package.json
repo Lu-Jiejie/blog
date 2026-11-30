@@ -3,8 +3,10 @@
   "private": true,
   "packageManager": "pnpm@11.5.3",
   "scripts": {
-    "build": "cross-env NODE_ENV=production vite-ssg build && tsx ./scripts/copy-fonts.ts && tsx ./scripts/copy-redirects.ts",
-    "dev": "vite --port 3333 --host",
+    "build": "pnpm thinking:sync && cross-env NODE_ENV=production vite-ssg build && tsx ./scripts/copy-fonts.ts && tsx ./scripts/copy-redirects.ts",
+    "dev": "pnpm thinking:sync && vite --port 3333 --host",
+    "thinking:sync": "tsx ./scripts/thinking-sync.ts",
+    "thinking:add": "tsx ./scripts/thinking-add.ts",
     "deploy": "netlify deploy",
     "lint": "eslint .",
     "typecheck": "vue-tsc",

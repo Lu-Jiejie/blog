@@ -47,9 +47,12 @@ export interface ThinkingRef {
 export interface ThinkingEntry {
   /** 东八区、毫秒精度的 ISO 串，字典序即时间序 */
   timestamp: string
+  /** 手写的时刻（`20:10`）；没写就不显示时分 */
+  time?: string
   text?: string
   images?: string[]
-  ref?: ThinkingRef
+  /** 一段里独占一行的链接，按出现顺序，一条随想可以挂多张卡 */
+  refs?: ThinkingRef[]
 }
 
 /** 收藏页的四个分栏，同时也是 URL 里的 ?type= */
