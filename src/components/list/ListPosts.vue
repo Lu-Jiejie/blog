@@ -1,9 +1,10 @@
 <script setup lang="ts">
 import { computed } from 'vue'
-import { useRouter } from 'vue-router'
+import { useRoute, useRouter } from 'vue-router'
 import { formatDate } from '~/logic'
 
 const router = useRouter()
+const route = useRoute()
 const routes = router.getRoutes()
 
 const posts = computed(() =>
@@ -17,6 +18,34 @@ const posts = computed(() =>
     .sort((a, b) => +new Date(b.date) - +new Date(a.date)),
 )
 
+const CATEGORY_TABS = [
+  { key: 'all', label: '全部' },
+  { key: 'tech', label: '技术' },
+  { key: 'essay', label: '文艺' },
+]
+
+// 分栏放在 query 上，方便从别处直接链到某一栏
+const category = computed(() => {
+  const value = route.query.category
+  return value === 'tech' || value === 'essay' ? value : 'all'
+})
+
+const visiblePosts = computed(() =>
+  category.value === 'all'
+    ? posts.value
+    : posts.value.filter(post => (post.category ?? 'tech') === category.value),
+)
+
+function selectCategory(key: string) {
+  const query = { ...route.query }
+  if (key === 'all')
+    delete query.category
+  else
+    query.category = key
+
+  router.replace({ query })
+}
+
 function getYear(date: Date | string | number) {
   return new Date(date).getFullYear()
 }
@@ -26,14 +55,16 @@ function isSameYear(date1?: Date | string | number, date2?: Date | string | numb
 </script>
 
 <template>
+  <UiFilterTabs :tabs="CATEGORY_TABS" :active="category" mb-4 @select="selectCategory" />
+
   <ul>
-    <div v-if="!posts.length" py-2 op-50>
-      Nothing to see here yet.
+    <div v-if="!visiblePosts.length" py-2 op-50>
+      这一栏还没有文章。
     </div>
-    <template v-for="post, idx in posts" v-else :key="post.title">
+    <template v-for="post, idx in visiblePosts" v-else :key="post.title">
       <!-- Post Year Header -->
       <div
-        v-if="!isSameYear(post.date, posts[idx - 1]?.date)"
+        v-if="!isSameYear(post.date, visiblePosts[idx - 1]?.date)"
         relative select-none pointer-events-none
         h-20 slide-enter
         :style="{
@@ -70,7 +101,6 @@ function isSameYear(date1?: Date | string | number, date2?: Date | string | numb
               <span op-50>
                 {{ formatDate(post.date, true) }}
               </span>
-              <!-- <span> · </span> -->
               <span v-if="post.place" op-50>
                 {{ post.place }}
               </span>

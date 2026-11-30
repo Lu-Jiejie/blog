@@ -1,10 +1,17 @@
+export type PostCategory = 'tech' | 'essay'
+
 export interface PostFrontmatter {
   title: string
   date: string
   type?: string
+  /** 文章分栏：技术/文艺，决定正文气质与列表归类，缺省按技术处理 */
+  category?: PostCategory
   description?: string
   tags?: string[]
   place?: string
+  /** 由 EdgeEver 发布的文章才有；有它在就不要在仓库里手改这篇 */
+  note_id?: string
+  source?: 'edgeever' | 'local'
 }
 
 export interface TocItem {

@@ -46,6 +46,7 @@ declare module 'vue' {
     TocSidebar: typeof import('./src/components/toc/TocSidebar.vue')['default']
     TocTable: typeof import('./src/components/toc/TocTable.vue')['default']
     UiBackdrop: typeof import('./src/components/ui/UiBackdrop.vue')['default']
+    UiFilterTabs: typeof import('./src/components/ui/UiFilterTabs.vue')['default']
     UiLink: typeof import('./src/components/ui/UiLink.vue')['default']
     UiScrollbar: typeof import('./src/components/ui/UiScrollbar.vue')['default']
     UiSocialButton: typeof import('./src/components/ui/UiSocialButton.vue')['default']
