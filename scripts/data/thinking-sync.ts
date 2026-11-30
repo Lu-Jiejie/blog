@@ -5,7 +5,7 @@ import { mkdir, readFile, writeFile } from 'node:fs/promises'
 import { join } from 'node:path'
 import process from 'node:process'
 import glob from 'fast-glob'
-// sharp 的声明文件没在 exports 里，和 scripts/process-photos.ts 是同一个已知问题
+// sharp 的声明文件没在 exports 里，和 scripts/tools/process-photos.ts 是同一个已知问题
 // @ts-expect-error sharp 没有可解析的类型声明
 import sharp from 'sharp'
 import {

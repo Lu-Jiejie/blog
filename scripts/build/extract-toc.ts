@@ -1,4 +1,4 @@
-import type { TocItem } from '../src/types'
+import type { TocItem } from '../../src/types'
 import fs from 'fs-extra'
 import { slugify } from './slugify'
 

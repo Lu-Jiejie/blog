@@ -17,9 +17,9 @@ import Components from 'unplugin-vue-components/vite'
 import Markdown from 'unplugin-vue-markdown/vite'
 import { defineConfig } from 'vite'
 import VueRouter from 'vue-router/vite'
-import extractToc from './scripts/extractToc'
-import { slugify } from './scripts/slugify'
-import { loadThinkingEntries, loadThinkingMeta } from './scripts/thinking-data'
+import extractToc from './scripts/build/extract-toc'
+import { slugify } from './scripts/build/slugify'
+import { loadThinkingEntries, loadThinkingMeta } from './scripts/data/thinking-data'
 
 // 随想数据就在这个仓库里：data/thinking/<日期>.md 是人写的源文件，
 // 抓下来的元数据缓存在 data/thinking/meta/，构建时合成一份走虚拟模块

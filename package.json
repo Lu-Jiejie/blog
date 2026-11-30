@@ -3,10 +3,10 @@
   "private": true,
   "packageManager": "pnpm@11.5.3",
   "scripts": {
-    "build": "pnpm thinking:sync && cross-env NODE_ENV=production vite-ssg build && tsx ./scripts/copy-fonts.ts && tsx ./scripts/copy-redirects.ts",
+    "build": "pnpm thinking:sync && cross-env NODE_ENV=production vite-ssg build && tsx ./scripts/build/copy-fonts.ts && tsx ./scripts/build/copy-redirects.ts",
     "dev": "pnpm thinking:sync && vite --port 3333 --host",
-    "thinking:sync": "tsx ./scripts/thinking-sync.ts",
-    "thinking:add": "tsx ./scripts/thinking-add.ts",
+    "thinking:sync": "tsx ./scripts/data/thinking-sync.ts",
+    "thinking:add": "tsx ./scripts/data/thinking-add.ts",
     "snapshot": "cross-env NODE_USE_ENV_PROXY=1 tsx ./scripts/snapshot/index.ts",
     "deploy": "gh workflow run deploy.yml --repo Lu-Jiejie/blog",
     "lint": "eslint .",
@@ -14,7 +14,7 @@
     "preview": "vite preview",
     "up": "taze major -I",
     "postinstall": "npx simple-git-hooks",
-    "compress": "tsx ./scripts/compress-image-staged.ts"
+    "compress": "tsx ./scripts/tools/compress-image-staged.ts"
   },
   "dependencies": {
     "@lu-jiejie/markdown-it-magic-link": "^0.2.3",
