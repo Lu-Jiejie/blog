@@ -10,9 +10,6 @@ node_modules
 temp
 public/assets/fonts
 
-# Local Netlify folder
-.netlify
-
 src/photos/backup/*
 .claude/
 
