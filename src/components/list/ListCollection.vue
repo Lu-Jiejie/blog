@@ -3,29 +3,13 @@ import type { Collection, CollectionItem, CollectionType } from '~/types'
 import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { useRoute } from 'vue-router'
 
-const props = withDefaults(defineProps<{
+const props = defineProps<{
   collection: Collection
-  /** pill：实心药丸跟着走；underline：下划线跟着走 */
-  variant?: 'pill' | 'underline'
-  /** 自己管状态、不写路由：同一个页面放两个时它们才不会互相牵着走 */
-  standalone?: boolean
-}>(), {
-  variant: 'pill',
-  standalone: false,
-})
+}>()
 
 const route = useRoute()
-const localType = ref<CollectionType>('anime')
-const queryType = computed<CollectionType>(() => {
-  if (props.standalone) {
-    return localType.value
-  }
-  return (route.query.type as CollectionType) || 'anime'
-})
+const queryType = computed<CollectionType>(() => (route.query.type as CollectionType) || 'anime')
 
-function selectType(type: CollectionType) {
-  localType.value = type
-}
 const typeKeys = computed(() => Object.keys(props.collection) as CollectionType[])
 const typeLabels: Record<CollectionType, string> = {
   anime: '动画',
@@ -57,25 +41,14 @@ function setTabRef(el: unknown, index: number) {
   }
 }
 
-function target(): { left: number, width: number } | null {
-  const index = typeKeys.value.indexOf(queryType.value)
-  const el = tabEls[index]
+function measure() {
+  const el = tabEls[typeKeys.value.indexOf(queryType.value)]
   if (!el) {
-    return null
+    return
   }
   // 下划线只压住文字本身：标签有左右内边距，量整块会比文字宽出一截
-  const label = props.variant === 'underline' ? el.querySelector<HTMLElement>('.tab-label') : null
-  if (label) {
-    return { left: el.offsetLeft + label.offsetLeft, width: label.offsetWidth }
-  }
-  return { left: el.offsetLeft, width: el.offsetWidth }
-}
-
-function measure() {
-  const next = target()
-  if (next) {
-    indicator.value = { ...next, ready: true }
-  }
+  const label = el.querySelector<HTMLElement>('.tab-label') ?? el
+  indicator.value = { left: el.offsetLeft + label.offsetLeft, width: label.offsetWidth, ready: true }
 }
 
 // 切分类时换一次 key，让行的入场动画重放：元素不重建的话 CSS 动画不会重跑
@@ -98,35 +71,22 @@ onBeforeUnmount(() => window.removeEventListener('resize', measure))
 
 <template>
   <div font-mono pt-8>
-    <div class="tabs" :class="`tabs--${variant}`">
+    <div class="tabs">
       <span
         class="tabs-indicator"
         :class="indicator.ready && 'is-ready'"
         :style="{ transform: `translateX(${indicator.left}px)`, width: `${indicator.width}px` }"
         aria-hidden="true"
       />
-      <!-- no-prose：prose 会给链接加一条 border-bottom，在药丸样式里看起来就是多余的下划线 -->
-      <template
+      <!-- no-prose：prose 会给链接加一条 border-bottom，和这里的下划线指示条叠在一起 -->
+      <RouterLink
         v-for="(type, idx) in typeKeys"
         :key="type"
+        :ref="el => setTabRef(el, idx)" :to="{ query: { type } }"
+        class="tab no-prose" :class="type === queryType && 'is-active'"
       >
-        <button
-          v-if="standalone"
-          :ref="el => setTabRef(el, idx)"
-          type="button"
-          class="tab no-prose" :class="type === queryType && 'is-active'"
-          @click="selectType(type)"
-        >
-          <span class="tab-label">{{ typeLabels[type] }}</span>
-        </button>
-        <RouterLink
-          v-else
-          :ref="el => setTabRef(el, idx)" :to="{ query: { type } }"
-          class="tab no-prose" :class="type === queryType && 'is-active'"
-        >
-          <span class="tab-label">{{ typeLabels[type] }}</span>
-        </RouterLink>
-      </template>
+        <span class="tab-label">{{ typeLabels[type] }}</span>
+      </RouterLink>
     </div>
 
     <!-- 这是「一串指向外部条目的链接」，不是表格数据：每行整块就是 <a>，
@@ -187,22 +147,19 @@ onBeforeUnmount(() => window.removeEventListener('resize', measure))
   color: var(--c-text);
 }
 
-.tabs--pill .tab.is-active {
-  color: var(--c-on-accent);
-}
-
-.tabs--underline .tab.is-active {
+.tab.is-active {
   color: var(--c-accent);
 }
 
 /* 靠右摆放时最后一格不要右内边距，线条与文字才能贴住 prose 右边界 */
-.tabs--underline .tab:last-child {
+.tab:last-child {
   padding-right: 0;
 }
 
 .tabs-indicator {
-  --uno: absolute left-0 top-0 z-0 h-full rounded;
-  background: var(--c-accent-strong);
+  /* bottom-1 让线条贴住文字下沿；标签自身有 py-1，压到 0 就离字太远 */
+  --uno: absolute left-0 bottom-1 z-0 h-0.5 rounded-full;
+  background: var(--c-accent);
   opacity: 0;
   transition:
     transform 0.28s cubic-bezier(0.4, 0, 0.2, 1),
@@ -212,12 +169,6 @@ onBeforeUnmount(() => window.removeEventListener('resize', measure))
 
 .tabs-indicator.is-ready {
   opacity: 1;
-}
-
-.tabs--underline .tabs-indicator {
-  /* bottom-1 让线条贴住文字下沿；标签自身有 py-1，压到 0 就离字太远 */
-  --uno: top-auto bottom-1 h-0.5 rounded-full;
-  background: var(--c-accent);
 }
 
 /* 这一列是「指向外部条目的一串链接」，不是表格数据；每行整块就是 <a>，

@@ -28,11 +28,9 @@ const contents = [
     <p v-for="(c, cidx) in contents" :key="cidx" v-html="c" />
   </div>
 
-  <!-- 表格样式全部挂在 .prose 下（prose.css 的 table/tr/td 规则 + ListCollection 自己的
-       .prose .list-collection td），所以这里必须再包一层 -->
   <div class="list-wrap">
     <div class="prose">
-      <ListCollection :collection="collection" variant="underline" />
+      <ListCollection :collection="collection" />
     </div>
   </div>
 </template>
