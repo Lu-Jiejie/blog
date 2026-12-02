@@ -97,11 +97,16 @@ const stamp = computed(() => {
   }
 
   .entry-time {
-    --uno: flex-row items-baseline gap-1.5;
+    --uno: flex-row items-baseline gap-1;
   }
 
+  /* 横排时年份要跟着走，补个「年」字才不会读成「2026 11月6日」 */
   .entry-year {
-    --uno: hidden;
+    --uno: inline;
+  }
+
+  .entry-year::after {
+    content: '年';
   }
 }
 
