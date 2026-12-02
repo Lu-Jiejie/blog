@@ -58,7 +58,7 @@ export function defaultTypeOf(url: string): ThinkingRefType {
     return 'music'
   if (host.endsWith('github.com'))
     return 'repo'
-  if (host.endsWith('steampowered.com'))
+  if (host.endsWith('steampowered.com') || host.endsWith('steamcommunity.com'))
     return 'played'
   return 'link'
 }

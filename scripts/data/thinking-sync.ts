@@ -106,7 +106,8 @@ function githubRepo(url: string) {
 }
 
 function steamAppId(url: string) {
-  return /\/app\/(\d+)/.exec(url)?.[1]
+  // 商店页是 /app/<id>，社区里的单条测评是 /profiles/<steamid>/recommended/<id>
+  return /\/app\/(\d+)/.exec(url)?.[1] ?? /\/recommended\/(\d+)/.exec(url)?.[1]
 }
 
 function pageTitle(url: string) {
@@ -297,7 +298,7 @@ const HANDLERS: Array<[RegExp, Handler]> = [
   [/(?:^|\.)bangumi\.tv$|(?:^|\.)bgm\.tv$/, bangumiMeta],
   [/(?:^|\.)music\.163\.com$/, neteaseMeta],
   [/(?:^|\.)github\.com$/, githubMeta],
-  [/(?:^|\.)steampowered\.com$/, steamMeta],
+  [/(?:^|\.)(?:steampowered|steamcommunity)\.com$/, steamMeta],
   [/(?:^|\.)wikipedia\.org$/, wikipediaMeta],
 ]
 
