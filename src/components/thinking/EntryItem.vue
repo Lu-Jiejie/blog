@@ -65,9 +65,13 @@ const stamp = computed(() => {
 }
 
 .entry-year {
-  font-size: var(--text-caption);
+  font-size: var(--text-label);
   color: var(--c-text-faint);
   letter-spacing: 0.04em;
+}
+
+.entry-year::after {
+  content: '年';
 }
 
 .entry-date {
@@ -98,28 +102,19 @@ const stamp = computed(() => {
   }
 
   .entry-rail {
-    --uno: block w-full text-left;
+    --uno: block w-full text-right;
   }
 
   .entry-time {
-    --uno: flex-row items-center gap-1.5;
+    --uno: flex-row items-center justify-end gap-1.5;
   }
 
-  /* 横排时年份要跟着走，补个「年」字才不会读成「2026 11月6日」 */
-  .entry-year {
-    --uno: inline;
-  }
-
-  .entry-year::after {
-    content: '年';
-  }
-
-  /* 日期右侧拉满的发丝线：这一条到哪结束一眼可见 */
-  .entry-time::after {
+  /* 日期靠右，发丝线改到左边把这一条框住 */
+  .entry-time::before {
     content: '';
     flex: 1;
     height: 1px;
-    margin-left: 0.25rem;
+    margin-right: 0.25rem;
     background-color: var(--c-hairline);
   }
 }
