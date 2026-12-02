@@ -1,7 +1,7 @@
 {
-  "syncedAt": "2026-11-30T20:05:47.017Z",
+  "syncedAt": "2026-12-02T16:07:34.421Z",
   "contributions": {
-    "total": 507,
+    "total": 544,
     "weeks": [
       [
         {
@@ -957,7 +957,7 @@
         {
           "date": "2026-05-22",
           "count": 8,
-          "level": 2
+          "level": 1
         },
         {
           "date": "2026-05-23",
@@ -979,7 +979,7 @@
         {
           "date": "2026-05-26",
           "count": 8,
-          "level": 2
+          "level": 1
         },
         {
           "date": "2026-05-27",
@@ -1026,12 +1026,12 @@
         {
           "date": "2026-06-04",
           "count": 7,
-          "level": 2
+          "level": 1
         },
         {
           "date": "2026-06-05",
           "count": 8,
-          "level": 2
+          "level": 1
         },
         {
           "date": "2026-06-06",
@@ -1127,12 +1127,12 @@
         {
           "date": "2026-06-23",
           "count": 14,
-          "level": 3
+          "level": 2
         },
         {
           "date": "2026-06-24",
           "count": 18,
-          "level": 3
+          "level": 2
         },
         {
           "date": "2026-06-25",
@@ -1147,7 +1147,7 @@
         {
           "date": "2026-06-27",
           "count": 8,
-          "level": 2
+          "level": 1
         }
       ],
       [
@@ -1196,7 +1196,7 @@
         {
           "date": "2026-07-06",
           "count": 7,
-          "level": 2
+          "level": 1
         },
         {
           "date": "2026-07-07",
@@ -1475,7 +1475,7 @@
         {
           "date": "2026-08-28",
           "count": 25,
-          "level": 4
+          "level": 3
         },
         {
           "date": "2026-08-29",
@@ -1517,7 +1517,7 @@
         {
           "date": "2026-09-05",
           "count": 24,
-          "level": 4
+          "level": 3
         }
       ],
       [
@@ -1783,7 +1783,7 @@
         {
           "date": "2026-10-25",
           "count": 9,
-          "level": 2
+          "level": 1
         },
         {
           "date": "2026-10-26",
@@ -1881,13 +1881,13 @@
         },
         {
           "date": "2026-11-13",
-          "count": 1,
-          "level": 1
+          "count": 0,
+          "level": 0
         },
         {
           "date": "2026-11-14",
           "count": 9,
-          "level": 2
+          "level": 1
         }
       ],
       [
@@ -1946,12 +1946,12 @@
         {
           "date": "2026-11-25",
           "count": 9,
-          "level": 2
+          "level": 1
         },
         {
           "date": "2026-11-26",
           "count": 13,
-          "level": 3
+          "level": 2
         },
         {
           "date": "2026-11-27",
@@ -1977,6 +1977,16 @@
         },
         {
           "date": "2026-12-01",
+          "count": 37,
+          "level": 4
+        },
+        {
+          "date": "2026-12-02",
+          "count": 1,
+          "level": 1
+        },
+        {
+          "date": "2026-12-03",
           "count": 0,
           "level": 0
         }
@@ -1984,75 +1994,80 @@
     ]
   },
   "languages": {
+    "Go": {
+      "bytes": 66956,
+      "color": "#00ADD8",
+      "percentage": 1.2792627826926957
+    },
+    "Shell": {
+      "bytes": 32095,
+      "color": "#89e051",
+      "percentage": 0.6132077634643955
+    },
+    "HTML": {
+      "bytes": 30566,
+      "color": "#e34c26",
+      "percentage": 0.5839946564278771
+    },
+    "Python": {
+      "bytes": 44731,
+      "color": "#3572A5",
+      "percentage": 0.854631452485617
+    },
+    "JavaScript": {
+      "bytes": 45344,
+      "color": "#f1e05a",
+      "percentage": 0.8663434437304737
+    },
+    "PowerShell": {
+      "bytes": 46884,
+      "color": "#012456",
+      "percentage": 0.8957667170046649
+    },
     "Rust": {
       "bytes": 191311,
       "color": "#dea584",
-      "percentage": 3.762444311454263
+      "percentage": 3.6551920995836413
     },
     "TypeScript": {
-      "bytes": 1874642,
+      "bytes": 1904136,
       "color": "#3178c6",
-      "percentage": 36.867906858012574
-    },
-    "PowerShell": {
-      "bytes": 42585,
-      "color": "#012456",
-      "percentage": 0.8375038079529132
-    },
-    "JavaScript": {
-      "bytes": 33379,
-      "color": "#f1e05a",
-      "percentage": 0.656452732315611
+      "percentage": 36.38046355793863
     },
     "Dockerfile": {
       "bytes": 435,
       "color": "#384d54",
-      "percentage": 0.008554987823400665
+      "percentage": 0.008311119398878705
     },
     "Vue": {
-      "bytes": 1365241,
+      "bytes": 1331986,
       "color": "#41b883",
-      "percentage": 26.849701450591603
-    },
-    "HTML": {
-      "bytes": 8346,
-      "color": "#e34c26",
-      "percentage": 0.16413776637724586
+      "percentage": 25.4489532957123
     },
     "CSS": {
       "bytes": 47923,
       "color": "#663399",
-      "percentage": 0.9424843251973104
+      "percentage": 0.9156178734539407
     },
     "Java": {
       "bytes": 78846,
       "color": "#b07219",
-      "percentage": 1.550635792928388
-    },
-    "Python": {
-      "bytes": 23115,
-      "color": "#3572A5",
-      "percentage": 0.4545943529607043
-    },
-    "Shell": {
-      "bytes": 6191,
-      "color": "#89e051",
-      "percentage": 0.12175616003373221
+      "percentage": 1.5064333795953804
     },
     "C#": {
       "bytes": 118593,
       "color": "#7355dd",
-      "percentage": 2.3323256803231147
+      "percentage": 2.2658404203936144
     },
     "Kotlin": {
       "bytes": 1281569,
       "color": "#A97BFF",
-      "percentage": 25.204154459420153
+      "percentage": 24.485685004371458
     },
     "Lua": {
       "bytes": 12577,
       "color": "#000080",
-      "percentage": 0.24734731460898887
+      "percentage": 0.240296433746431
     }
   }
 }
