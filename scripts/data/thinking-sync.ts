@@ -2,7 +2,7 @@ import type { RefMeta } from './thinking-data'
 import type { ThinkingRefType } from '~/types'
 import { existsSync } from 'node:fs'
 import { mkdir, readFile, writeFile } from 'node:fs/promises'
-import { join } from 'node:path'
+import { dirname, join } from 'node:path'
 import process from 'node:process'
 import glob from 'fast-glob'
 // sharp 的声明文件没在 exports 里，和 scripts/tools/process-photos.ts 是同一个已知问题
@@ -11,13 +11,15 @@ import sharp from 'sharp'
 import {
   defaultTypeOf,
   DOUBAN_FAVICON,
-  listDayFiles,
-  META_DIR,
-  parseDayFile,
+  listMonthFiles,
+  META_FILE,
+  parseMonthFile,
   PUBLIC_COVERS_DIR,
   PUBLIC_FAVICONS_DIR,
-  readMeta,
+  readMetaMap,
   SAMPLE_DIR,
+  SAMPLE_META_FILE,
+  sortMetaMap,
   THINKING_DIR,
   urlKey,
 } from './thinking-data'
@@ -30,7 +32,7 @@ const root = process.cwd()
 const force = process.argv.includes('--force')
 // --sample 只处理演示目录：缓存与封面都落在演示目录里，不混进真实数据
 const sample = process.argv.includes('--sample')
-const metaRoot = sample ? `${SAMPLE_DIR}/meta` : META_DIR
+const metaFile = sample ? SAMPLE_META_FILE : META_FILE
 const coverRoot = sample ? 'public/data/thinking/sample-covers' : PUBLIC_COVERS_DIR
 
 async function request(url: string, init: RequestInit = {}, timeout = 15000) {
@@ -364,9 +366,9 @@ async function collectPostUrls() {
 async function collectUrls() {
   const urls = new Set<string>()
   const dir = sample ? SAMPLE_DIR : THINKING_DIR
-  for (const name of await listDayFiles(root, dir)) {
+  for (const name of await listMonthFiles(root, dir)) {
     const raw = await readFile(join(root, dir, name), 'utf8')
-    for (const block of parseDayFile(name.slice(0, 10), raw)) {
+    for (const block of parseMonthFile(name.slice(0, 7), raw)) {
       for (const url of block.urls)
         urls.add(url)
     }
@@ -381,17 +383,17 @@ async function collectUrls() {
 
 async function main() {
   const urls = await collectUrls()
+  const map = await readMetaMap(root, metaFile)
   let fetched = 0
   let failed = 0
 
   await ensureDoubanFavicon()
 
   for (const url of urls) {
-    const key = urlKey(url)
-    const cacheFile = join(root, metaRoot, `${key}.json`)
-    if (!force && existsSync(cacheFile))
+    if (!force && map[url])
       continue
 
+    const key = urlKey(url)
     const type: ThinkingRefType = defaultTypeOf(url)
     let meta: RefMeta
     try {
@@ -412,13 +414,17 @@ async function main() {
       meta.cover = undefined
     }
 
-    await mkdir(join(root, metaRoot), { recursive: true })
-    await writeFile(cacheFile, `${JSON.stringify({ type, url, ...meta }, null, 2)}
-`)
+    map[url] = { type, ...meta }
     fetched += 1
   }
 
-  const kept = (await Promise.all(urls.map(url => readMeta(url, root)))).filter(meta => Object.keys(meta).length).length
+  if (fetched) {
+    await mkdir(dirname(join(root, metaFile)), { recursive: true })
+    await writeFile(join(root, metaFile), `${JSON.stringify(sortMetaMap(map), null, 2)}
+`)
+  }
+
+  const kept = urls.filter(url => map[url]).length
   console.info(`✓ 链接 ${urls.length} 条，本次抓取 ${fetched} 条${failed ? `，失败 ${failed} 条（已降级）` : ''}，缓存 ${kept} 条`)
 }
 

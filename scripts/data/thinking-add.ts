@@ -85,13 +85,17 @@ async function main() {
     process.exit(1)
   }
 
-  const file = join(THINKING_DIR, `${day}.md`)
+  const month = day.slice(0, 7)
+  const file = join(THINKING_DIR, `${month}.md`)
   const existed = existsSync(file)
   const previous = existed ? await readFile(file, 'utf8') : ''
   const needsGap = existed && !previous.endsWith('\n')
 
+  // 段首写完整日期 + 时刻：一个文件装一个月，只写时刻会看不出是哪天
+  const stamp = `${day} ${clock.padStart(5, '0')}`
   const block = [
-    clock.padStart(5, '0'),
+    stamp,
+    '',
     text || undefined,
     links.length ? '' : undefined,
     ...links,
