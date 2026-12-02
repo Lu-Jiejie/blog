@@ -86,18 +86,23 @@ const stamp = computed(() => {
   --uno: flex min-w-0 flex-col gap-3;
 }
 
-/* 窄屏把日期收进正文上方，左栏让给文字 */
+/* 窄屏没有左栏可用，日期就顶在正文上方，后面拖一条线把这一条框出来 */
 @media (max-width: 639px) {
   .entry {
-    --uno: flex flex-col gap-1.5 py-6;
+    --uno: flex flex-col gap-2 py-6;
+  }
+
+  /* 分隔交给日期后面那条线，别再叠一层上边框 */
+  .entry + .entry {
+    --uno: border-t-0;
   }
 
   .entry-rail {
-    --uno: block text-left;
+    --uno: block w-full text-left;
   }
 
   .entry-time {
-    --uno: flex-row items-baseline gap-1;
+    --uno: flex-row items-center gap-1.5;
   }
 
   /* 横排时年份要跟着走，补个「年」字才不会读成「2026 11月6日」 */
@@ -107,6 +112,15 @@ const stamp = computed(() => {
 
   .entry-year::after {
     content: '年';
+  }
+
+  /* 日期右侧拉满的发丝线：这一条到哪结束一眼可见 */
+  .entry-time::after {
+    content: '';
+    flex: 1;
+    height: 1px;
+    margin-left: 0.25rem;
+    background-color: var(--c-hairline);
   }
 }
 
