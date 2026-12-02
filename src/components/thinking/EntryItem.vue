@@ -1,7 +1,6 @@
 <script setup lang="ts">
 import type { ThinkingEntry } from '~/types'
 import { computed } from 'vue'
-import { formatEntryTime } from '~/data/readers/thinking'
 import { renderMarkdown } from '~/logic/markdown'
 import RefCard from './RefCard.vue'
 
@@ -11,6 +10,16 @@ const props = defineProps<{
 }>()
 
 const html = computed(() => (props.entry.text ? renderMarkdown(props.entry.text) : ''))
+
+/** 时间拆成「年 / 月日 / 时刻」三块，左栏窄，正文才放得开 */
+const stamp = computed(() => {
+  const [year, month, day] = props.entry.timestamp.slice(0, 10).split('-').map(Number)
+  return {
+    year: String(year),
+    date: `${month}月${day}日`,
+    time: props.entry.time,
+  }
+})
 </script>
 
 <template>
@@ -19,9 +28,13 @@ const html = computed(() => (props.entry.text ? renderMarkdown(props.entry.text)
     slide-enter
     :style="{ '--enter-stage': index ?? 0, '--enter-step': '40ms' }"
   >
-    <time class="entry-time" :datetime="entry.timestamp">
-      {{ formatEntryTime(entry.timestamp, entry.time) }}
-    </time>
+    <div class="entry-rail">
+      <time class="entry-time" :datetime="entry.timestamp">
+        <span class="entry-year">{{ stamp.year }}</span>
+        <span class="entry-date">{{ stamp.date }}</span>
+        <span v-if="stamp.time" class="entry-clock">{{ stamp.time }}</span>
+      </time>
+    </div>
 
     <div class="entry-main">
       <!-- 正文是运行时渲染的 markdown（见 logic/markdown.ts），已关掉原始 HTML -->
@@ -32,24 +45,64 @@ const html = computed(() => (props.entry.text ? renderMarkdown(props.entry.text)
 </template>
 
 <style scoped>
+/* 一条一条排开：左栏固定宽度的日期，右栏正文，中间靠对齐线连起来 */
 .entry {
-  --uno: flex flex-col gap-2 py-6;
+  --uno: grid gap-x-5 py-7;
+
+  grid-template-columns: 5.5rem minmax(0, 1fr);
 }
 
 .entry + .entry {
   --uno: border-t border-[var(--c-hairline)];
 }
 
-/* 时间放在正文上方，单独一行；不用纯装饰性的极浅灰，得看得清 */
-.entry-time {
-  --uno: tabular-nums;
+.entry-rail {
+  --uno: pt-0.5 pr-1 text-right;
+}
 
+.entry-time {
+  --uno: tabular-nums flex flex-col items-end gap-0.5;
+}
+
+.entry-year {
+  font-size: var(--text-caption);
+  color: var(--c-text-faint);
+  letter-spacing: 0.04em;
+}
+
+.entry-date {
   font-size: var(--text-label);
   color: var(--c-text-muted);
 }
 
+.entry-clock {
+  --uno: tabular-nums;
+
+  font-size: var(--text-caption);
+  color: var(--c-text-faint);
+}
+
 .entry-main {
-  --uno: flex min-w-0 flex-1 flex-col gap-3;
+  --uno: flex min-w-0 flex-col gap-3;
+}
+
+/* 窄屏把日期收进正文上方，左栏让给文字 */
+@media (max-width: 639px) {
+  .entry {
+    --uno: flex flex-col gap-1.5 py-6;
+  }
+
+  .entry-rail {
+    --uno: block text-left;
+  }
+
+  .entry-time {
+    --uno: flex-row items-baseline gap-1.5;
+  }
+
+  .entry-year {
+    --uno: hidden;
+  }
 }
 
 .entry-text {
