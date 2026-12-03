@@ -3,7 +3,7 @@ import type { ThinkingRef } from '~/types'
 import META from 'virtual:thinking-meta'
 import { computed, ref } from 'vue'
 import { thinkingAssetUrl } from '~/data/readers/thinking'
-import { imgProxy, isDark } from '~/logic'
+import { imgProxy } from '~/logic'
 
 const props = defineProps<{ item?: ThinkingRef, url?: string }>()
 
@@ -37,75 +37,17 @@ const pathParts = computed(() => {
 // 维基百科有自己的版式，认站点而不是认 type：同一个条目可能被写成 link 也可能被写成 reading
 const isWiki = computed(() => /(?:^|\.)wikipedia\.org$/i.test(host.value))
 
-// 豆瓣的 favicon 也有防盗链，仓库里存了一份；其它站先问 DuckDuckGo 图标库，再退回站点根目录。
-// 非本地的一律过图片代理：体积小，而且代理带 CORS 头，才能读像素判断深浅
-const LOCAL_FAVICON = /(?:^|\.)douban\.com$/.test(host.value) ? thinkingAssetUrl('data/thinking/favicons/douban.ico') : ''
-
-const FAVICON_SOURCES = computed(() => {
-  if (!host.value)
-    return []
-  if (LOCAL_FAVICON)
-    return [LOCAL_FAVICON]
-  return [
-    `https://icons.duckduckgo.com/ip3/${host.value}.ico`,
-    `https://${host.value}/favicon.ico`,
-  ].map(src => imgProxy(src, 'w=64&h=64&fit=contain'))
+// 图标在构建期就收进仓库（scripts/data/thinking-sync.ts），生产环境同源直取，不用等外部图标库
+const faviconSrc = computed(() => {
+  const file = item.value.favicon
+  return file ? thinkingAssetUrl(file) : ''
 })
 
-const faviconStage = ref(0)
-const faviconSrc = computed(() => FAVICON_SOURCES.value[faviconStage.value] ?? '')
-// 两级的都加载失败后 faviconSrc 变空，这时退回地球图标，别留一个破图
-const showFavicon = computed(() => !!faviconSrc.value)
+const faviconBroken = ref(false)
+const showFavicon = computed(() => !!faviconSrc.value && !faviconBroken.value)
 
-// 有些站点的 favicon 是单色标（GitHub 的黑猫就是），深色主题下几乎看不见。
-// 采一下亮度和彩度，跟卡片底色反差太小时翻过来显示；彩色图标不动
-const iconLuma = ref<number | null>(null)
-const iconChroma = ref<number | null>(null)
-
-function sampleIcon(img: HTMLImageElement) {
-  try {
-    const size = 32
-    const canvas = document.createElement('canvas')
-    canvas.width = canvas.height = size
-    const ctx = canvas.getContext('2d', { willReadFrequently: true })
-    if (!ctx)
-      return
-    ctx.drawImage(img, 0, 0, size, size)
-    const { data } = ctx.getImageData(0, 0, size, size)
-    let luma = 0
-    let chroma = 0
-    let count = 0
-    for (let i = 0; i < data.length; i += 4) {
-      if (data[i + 3] < 80)
-        continue
-      const r = data[i]
-      const g = data[i + 1]
-      const b = data[i + 2]
-      luma += (0.2126 * r + 0.7152 * g + 0.0722 * b) / 255
-      chroma += (Math.max(r, g, b) - Math.min(r, g, b)) / 255
-      count++
-    }
-    if (!count)
-      return
-    iconLuma.value = luma / count
-    iconChroma.value = chroma / count
-  }
-  catch {
-    // 跨域污染时读不到像素，当作不需要适配
-  }
-}
-
-const invertFavicon = computed(() => {
-  const luma = iconLuma.value
-  if (luma === null || (iconChroma.value ?? 0) > 0.12)
-    return false
-  return Math.abs(luma - (isDark.value ? 0.1 : 0.94)) < 0.3
-})
-
-function nextFavicon() {
-  faviconStage.value += 1
-  iconLuma.value = null
-  iconChroma.value = null
+function onFaviconError() {
+  faviconBroken.value = true
 }
 
 const owner = computed(() => (pathParts.value[0] ?? '').toUpperCase())
@@ -216,7 +158,7 @@ function hideBrokenCover(event: Event) {
       <span class="card-title">{{ title }}</span>
       <span class="card-meta">
         <span class="card-host-line">
-          <img v-if="showFavicon" class="card-favicon" :class="{ 'is-inverted': invertFavicon }" :src="faviconSrc" alt="" loading="lazy" crossorigin="anonymous" @load="sampleIcon($event.target as HTMLImageElement)" @error="nextFavicon">
+          <img v-if="showFavicon" class="card-favicon" :src="faviconSrc" alt="" @error="onFaviconError">
           <span v-else class="i-carbon-earth card-meta-icon" aria-hidden="true" />
           <span class="card-host">{{ host }}</span>
         </span>
@@ -246,7 +188,7 @@ function hideBrokenCover(event: Event) {
       </span>
       <span class="card-meta">
         <span class="card-host-line">
-          <img v-if="showFavicon" class="card-favicon" :class="{ 'is-inverted': invertFavicon }" :src="faviconSrc" alt="" loading="lazy" crossorigin="anonymous" @load="sampleIcon($event.target as HTMLImageElement)" @error="nextFavicon">
+          <img v-if="showFavicon" class="card-favicon" :src="faviconSrc" alt="" @error="onFaviconError">
           <span v-else class="i-carbon-earth card-meta-icon" aria-hidden="true" />
           <span class="card-host">{{ host }}</span>
         </span>
@@ -268,7 +210,7 @@ function hideBrokenCover(event: Event) {
       <span v-if="item.description" class="card-description">{{ item.description }}</span>
       <span class="card-meta">
         <span class="card-host-line">
-          <img v-if="showFavicon" class="card-favicon" :class="{ 'is-inverted': invertFavicon }" :src="faviconSrc" alt="" loading="lazy" crossorigin="anonymous" @load="sampleIcon($event.target as HTMLImageElement)" @error="nextFavicon">
+          <img v-if="showFavicon" class="card-favicon" :src="faviconSrc" alt="" @error="onFaviconError">
           <span v-else class="i-carbon-earth card-meta-icon" aria-hidden="true" />
           <span class="card-host">{{ host }}</span>
         </span>
@@ -295,7 +237,7 @@ function hideBrokenCover(event: Event) {
       <span v-if="item.description" class="card-description">{{ item.description }}</span>
       <span class="card-meta">
         <span class="card-host-line">
-          <img v-if="showFavicon" class="card-favicon" :class="{ 'is-inverted': invertFavicon }" :src="faviconSrc" alt="" loading="lazy" crossorigin="anonymous" @load="sampleIcon($event.target as HTMLImageElement)" @error="nextFavicon">
+          <img v-if="showFavicon" class="card-favicon" :src="faviconSrc" alt="" @error="onFaviconError">
           <span v-else class="i-carbon-earth card-meta-icon" aria-hidden="true" />
           <span class="card-host">{{ host }}</span>
         </span>
@@ -394,11 +336,6 @@ function hideBrokenCover(event: Event) {
 .card-favicon {
   --uno: h-3.5 w-3.5 flex-shrink-0 rounded-sm object-contain;
   --uno: bg-transparent;
-}
-
-/* 深底上的单色图标翻成浅色，不然基本看不见 */
-.card-favicon.is-inverted {
-  --uno: invert;
 }
 
 /* 图标的视觉重心比文字的基线略高一丁点，域名往下压 1px 看着才齐 */

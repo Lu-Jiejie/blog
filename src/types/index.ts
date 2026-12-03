@@ -42,6 +42,8 @@ export interface ThinkingRef {
   /** 一句话简介，抓来的文案快照 */
   description?: string
   cover?: string
+  /** 构建期收进仓库的图标路径（data/favicons/<host>.png）；空着就退化成地球图标 */
+  favicon?: string
 }
 
 export interface ThinkingEntry {

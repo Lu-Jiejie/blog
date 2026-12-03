@@ -13,8 +13,6 @@ export const META_FILE = 'data/cache/thinking/meta.json'
 export const SAMPLE_META_FILE = `${SAMPLE_DIR}/meta.json`
 /** 封面必须落地（豆瓣防盗链），放在 public 下同源直出 */
 export const PUBLIC_COVERS_DIR = 'public/data/thinking/covers'
-export const PUBLIC_FAVICONS_DIR = 'public/data/thinking/favicons'
-export const DOUBAN_FAVICON = 'data/thinking/favicons/douban.ico'
 
 const MONTH_FILE = /^\d{4}-\d{2}\.md$/
 // 独占一行的链接才算引用；句子里的链接就只是链接

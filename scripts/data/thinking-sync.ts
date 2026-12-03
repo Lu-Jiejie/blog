@@ -8,14 +8,13 @@ import glob from 'fast-glob'
 // sharp 的声明文件没在 exports 里，和 scripts/tools/process-photos.ts 是同一个已知问题
 // @ts-expect-error sharp 没有可解析的类型声明
 import sharp from 'sharp'
+import { createLogger } from '../shared/log'
 import {
   defaultTypeOf,
-  DOUBAN_FAVICON,
   listMonthFiles,
   META_FILE,
   parseMonthFile,
   PUBLIC_COVERS_DIR,
-  PUBLIC_FAVICONS_DIR,
   readMetaMap,
   SAMPLE_DIR,
   SAMPLE_META_FILE,
@@ -32,8 +31,11 @@ const root = process.cwd()
 const force = process.argv.includes('--force')
 // --sample 只处理演示目录：缓存与封面都落在演示目录里，不混进真实数据
 const sample = process.argv.includes('--sample')
+const log = createLogger(sample ? 'thinking:sample' : 'thinking:sync')
 const metaFile = sample ? SAMPLE_META_FILE : META_FILE
 const coverRoot = sample ? 'public/data/thinking/sample-covers' : PUBLIC_COVERS_DIR
+const faviconCacheFile = sample ? `${SAMPLE_DIR}/favicons.json` : 'data/cache/thinking/favicons.json'
+const faviconDir = sample ? 'public/data/favicons-sample' : 'public/data/favicons'
 
 async function request(url: string, init: RequestInit = {}, timeout = 15000) {
   const res = await fetch(url, { ...init, signal: AbortSignal.timeout(timeout) })
@@ -327,22 +329,147 @@ async function localizeCover(url: string | undefined, key: string, referer?: str
   return `${coverRoot.replace(/^public\//, '')}/${key}.webp`
 }
 
-/** 豆瓣 favicon：没带 Referer 会 418，抓不到就算了，卡片退化成默认路径 */
-async function ensureDoubanFavicon() {
-  const target = join(root, 'public', DOUBAN_FAVICON)
-  if (existsSync(target))
-    return
+interface FaviconEntry {
+  file: string
+}
+
+async function readFaviconCache() {
+  try {
+    return JSON.parse(await readFile(join(root, faviconCacheFile), 'utf8')) as Record<string, FaviconEntry>
+  }
+  catch {
+    return {} as Record<string, FaviconEntry>
+  }
+}
+
+function sortJson<T>(record: Record<string, T>) {
+  return Object.fromEntries(Object.entries(record).sort(([a], [b]) => a.localeCompare(b)))
+}
+
+/** ICO 里的图要么是内嵌 PNG，要么是 BMP DIB；先取出内嵌 PNG */
+function extractIcoPng(buffer: Uint8Array) {
+  const view = new DataView(buffer.buffer, buffer.byteOffset, buffer.byteLength)
+  if (view.getUint16(0, true) !== 0 || view.getUint16(2, true) !== 1)
+    return null
+
+  const count = view.getUint16(4, true)
+  for (let i = 0; i < count; i++) {
+    const at = 6 + i * 16
+    const offset = view.getUint32(at + 12, true)
+    const size = view.getUint32(at + 8, true)
+    if (buffer[offset] === 0x89 && buffer[offset + 1] === 0x50)
+      return buffer.subarray(offset, offset + size)
+  }
+  return null
+}
+
+/** 32 位 BMP 条目：深色图标多半只有 .ico，sharp 解不了，自己拆 */
+function decodeIcoBitmap(buffer: Uint8Array) {
+  const view = new DataView(buffer.buffer, buffer.byteOffset, buffer.byteLength)
+  if (view.getUint16(0, true) !== 0 || view.getUint16(2, true) !== 1)
+    return null
+
+  const count = view.getUint16(4, true)
+  const entries = Array.from({ length: count }, (_, i) => {
+    const at = 6 + i * 16
+    return {
+      width: view.getUint8(at) || 256,
+      bitDepth: view.getUint16(at + 6, true),
+      offset: view.getUint32(at + 12, true),
+    }
+  })
+
+  const bitmap = entries
+    .filter(entry => entry.bitDepth === 32)
+    .sort((a, b) => b.width - a.width)[0]
+  if (!bitmap)
+    return null
+
+  const headerSize = view.getUint32(bitmap.offset, true)
+  const width = view.getInt32(bitmap.offset + 4, true)
+  const height = view.getInt32(bitmap.offset + 8, true) / 2
+  const start = bitmap.offset + headerSize
+  const stride = width * 4
+  if (!width || !height || start + height * stride > buffer.byteLength)
+    return null
+
+  const data = new Uint8Array(width * height * 4)
+  for (let y = 0; y < height; y++) {
+    const row = start + (height - 1 - y) * stride
+    for (let x = 0; x < width; x++) {
+      const from = row + x * 4
+      const to = (y * width + x) * 4
+      data[to] = buffer[from + 2]
+      data[to + 1] = buffer[from + 1]
+      data[to + 2] = buffer[from]
+      data[to + 3] = buffer[from + 3]
+    }
+  }
+  return { width, height, data }
+}
+
+/** 统一成 RGBA 像素，PNG / SVG / ICO 都能吃 */
+async function readIcon(buffer: Uint8Array) {
+  const png = extractIcoPng(buffer)
+  if (png) {
+    try {
+      const { data, info } = await sharp(png).ensureAlpha().raw().toBuffer({ resolveWithObject: true })
+      return { data, width: info.width, height: info.height }
+    }
+    catch {}
+  }
+
+  const bitmap = decodeIcoBitmap(buffer)
+  if (bitmap)
+    return bitmap
 
   try {
-    await mkdir(join(root, PUBLIC_FAVICONS_DIR), { recursive: true })
-    const res = await request('https://img3.doubanio.com/favicon.ico', {
-      headers: { 'User-Agent': UA_IPHONE, 'Referer': 'https://www.douban.com/' },
-    })
-    await writeFile(target, new Uint8Array(await res.arrayBuffer()))
+    const { data, info } = await sharp(buffer).ensureAlpha().raw().toBuffer({ resolveWithObject: true })
+    return { data, width: info.width, height: info.height }
   }
-  catch (error) {
-    console.warn(`! 豆瓣 favicon 抓取失败，卡片会退回默认图标：${(error as Error).message}`)
+  catch {
+    return null
   }
+}
+
+/**
+ * 把 favicon 收进仓库：生产环境从同源直取，不再等外部图标库。
+ * 优先 favicon.ico——浏览器标签页显示的就是它，跟着用才不会跟用户看到的图标对不上。
+ */
+async function localizeFavicon(host: string): Promise<FaviconEntry | null> {
+  const sources = [
+    `https://${host}/favicon.ico`,
+    `https://${host}/apple-touch-icon.png`,
+    // 前两个都没有才问 Google，它给子域回图常常是错的
+    `https://www.google.com/s2/favicons?domain=${host}&sz=64`,
+  ]
+
+  for (const source of sources) {
+    try {
+      const res = await request(source, { headers: { 'User-Agent': UA_BROWSER, 'Referer': `https://${host}/` } })
+      if (!res.ok)
+        continue
+
+      const icon = await readIcon(new Uint8Array(await res.arrayBuffer()))
+      if (!icon)
+        continue
+
+      const resize = { width: 32, height: 32, fit: 'contain' as const, background: { r: 0, g: 0, b: 0, alpha: 0 } }
+      const file = `${faviconDir.replace(/^public\//, '')}/${host}.png`
+      await mkdir(join(root, faviconDir), { recursive: true })
+      await sharp(icon.data, { raw: { width: icon.width, height: icon.height, channels: 4 } })
+        .resize(resize)
+        .png({ compressionLevel: 9 })
+        .toFile(join(root, 'public', file))
+
+      return { file }
+    }
+    catch {
+      // 换下一个源，都拿不到就留空
+    }
+  }
+
+  return null
 }
 
 const POSTS_DIR = 'pages/posts'
@@ -382,12 +509,11 @@ async function collectUrls() {
 }
 
 async function main() {
+  const elapsed = log.timer()
   const urls = await collectUrls()
   const map = await readMetaMap(root, metaFile)
   let fetched = 0
   let failed = 0
-
-  await ensureDoubanFavicon()
 
   for (const url of urls) {
     if (!force && map[url])
@@ -401,7 +527,7 @@ async function main() {
     }
     catch (error) {
       failed += 1
-      console.warn(`! ${url}\n  ${(error as Error).message}（降级成纯链接卡）`)
+      log.warn(`${url} 抓取失败：${(error as Error).message}（降级成纯链接卡）`)
       meta = {}
     }
 
@@ -410,7 +536,7 @@ async function main() {
       meta.cover = await localizeCover(meta.cover, key, referer)
     }
     catch (error) {
-      console.warn(`! 封面下载失败 ${url}\n  ${(error as Error).message}`)
+      log.warn(`${url} 封面下载失败：${(error as Error).message}`)
       meta.cover = undefined
     }
 
@@ -418,14 +544,53 @@ async function main() {
     fetched += 1
   }
 
-  if (fetched) {
+  // 第二轮补 favicon：主机名有缓存就跳过，只抓新出现的站点
+  const faviconCache = await readFaviconCache()
+  let favicons = 0
+  for (const url of urls) {
+    const entry = map[url]
+    if (!entry)
+      continue
+
+    const host = new URL(url).hostname
+    if (!(host in faviconCache)) {
+      const got = await localizeFavicon(host)
+      faviconCache[host] = got ?? { file: '' }
+      if (!got)
+        log.warn(`${host} 没有可用的 favicon，卡片退化成地球图标`)
+      else
+        favicons += 1
+    }
+
+    const cached = faviconCache[host]
+    if (cached.file && entry.favicon !== cached.file) {
+      entry.favicon = cached.file
+      favicons += 1
+    }
+  }
+
+  if (favicons)
+    await mkdir(dirname(join(root, faviconCacheFile)), { recursive: true })
+  if (favicons)
+    await writeFile(join(root, faviconCacheFile), `${JSON.stringify(sortJson(faviconCache), null, 2)}\n`)
+
+  if (fetched || favicons) {
     await mkdir(dirname(join(root, metaFile)), { recursive: true })
     await writeFile(join(root, metaFile), `${JSON.stringify(sortMetaMap(map), null, 2)}
 `)
   }
 
   const kept = urls.filter(url => map[url]).length
-  console.info(`✓ 链接 ${urls.length} 条，本次抓取 ${fetched} 条${failed ? `，失败 ${failed} 条（已降级）` : ''}，缓存 ${kept} 条`)
+  const details = [
+    `${urls.length} 条链接`,
+    `抓取 ${fetched}`,
+    `缓存命中 ${kept - fetched}`,
+    `补图标 ${favicons}`,
+  ]
+  if (failed)
+    details.push(`${failed} 条失败已降级`)
+  details.push(elapsed())
+  log.info(details.join(' · '))
 }
 
 main().catch((error) => {
