@@ -16,8 +16,11 @@ function measure() {
   const index = props.tabs.findIndex(tab => tab.key === props.active)
   const button = buttons.value[index]
   const label = button?.querySelector<HTMLElement>('.tab-label')
-  if (!button || !label)
+  // 没有命中的栏（未筛选状态）就把下划线收起来
+  if (!button || !label) {
+    indicator.value = { left: 0, width: 0, ready: false }
     return
+  }
 
   indicator.value = {
     left: button.offsetLeft + label.offsetLeft,

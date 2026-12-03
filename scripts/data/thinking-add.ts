@@ -6,14 +6,14 @@ import process from 'node:process'
 import { THINKING_DIR } from './thinking-data'
 
 const HELP = `
-在当天的随想文件里追加一段。
+在当天（或指定日期）的碎碎念文件里追加一段。
 
   pnpm thinking:add "今天风很大"
   pnpm thinking:add "看完只想说一句：值。" --url https://movie.douban.com/subject/1292052/
   pnpm thinking:add --url https://www.bilibili.com/video/BV1xx411c7mD
 
 参数
-  --url, --link <链接>   独占一行的引用卡，可重复，一条随想可以挂多张
+  --url, --link <链接>   独占一行的引用卡，可重复，一段碎碎念可以挂多张
   --date <YYYY-MM-DD>   写到哪一天，默认今天（东八区）
   --time <HH:mm>        段首时刻，默认现在；不写也能用，页面就不显示时分
 `.trim()

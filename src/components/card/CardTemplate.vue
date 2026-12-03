@@ -27,9 +27,9 @@ defineProps<{
         <slot />
       </div>
     </Transition>
-    <div v-if="!prepared" key="loading">
-      <slot name="loading">
-        <CardLoading />
+    <div v-if="!prepared" key="empty">
+      <slot name="empty">
+        <UiEmptyState text="暂无记录" compact />
       </slot>
     </div>
   </section>

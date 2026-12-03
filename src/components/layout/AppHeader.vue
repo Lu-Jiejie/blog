@@ -16,14 +16,14 @@ interface NavItem {
 // 桌面端不重复主页入口：左上角「鹿巢」就是回主页的入口
 const desktopNav: NavItem[] = [
   { label: '文章', href: '/posts' },
-  { label: '随想', href: '/thinking' },
+  { label: '碎碎念', href: '/thinking' },
 ]
 
 // 「三」面板里没有常驻的 logo，所以主页要单独列出来
 const mobileNav: NavItem[] = [
   { label: '首页', href: '/' },
   { label: '文章', href: '/posts' },
-  { label: '随想', href: '/thinking' },
+  { label: '碎碎念', href: '/thinking' },
 ]
 
 const moreNav: NavItem[] = [

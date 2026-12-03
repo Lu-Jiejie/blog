@@ -19,31 +19,27 @@ const posts = computed(() =>
 )
 
 const CATEGORY_TABS = [
-  { key: 'all', label: '全部' },
-  { key: 'tech', label: '技术' },
-  { key: 'essay', label: '文艺' },
+  { key: 'essay', label: '随笔' },
+  { key: 'tech', label: '笔记' },
 ]
 
-// 分栏放在 query 上，方便从别处直接链到某一栏
+// 分栏放在 query 上，方便从别处直接链到某一栏；默认落在随笔
 const category = computed(() => {
   const value = route.query.category
-  return value === 'tech' || value === 'essay' ? value : 'all'
+  return value === 'tech' ? 'tech' : 'essay'
 })
 
 const visiblePosts = computed(() =>
-  category.value === 'all'
-    ? posts.value
-    : posts.value.filter(post => (post.category ?? 'tech') === category.value),
+  posts.value.filter(post => (post.category ?? 'tech') === category.value),
 )
 
-function selectCategory(key: string) {
-  const query = { ...route.query }
-  if (key === 'all')
-    delete query.category
-  else
-    query.category = key
+const emptyText = computed(() => category.value === 'essay' ? '还没有随笔' : '还没有笔记')
 
-  router.replace({ query })
+function selectCategory(key: string) {
+  if (key === category.value)
+    return
+
+  router.replace({ query: { ...route.query, category: key } })
 }
 
 function getYear(date: Date | string | number) {
@@ -57,11 +53,10 @@ function isSameYear(date1?: Date | string | number, date2?: Date | string | numb
 <template>
   <UiFilterTabs :tabs="CATEGORY_TABS" :active="category" mb-4 @select="selectCategory" />
 
-  <ul>
-    <div v-if="!visiblePosts.length" py-2 op-50>
-      这一栏还没有文章。
-    </div>
-    <template v-for="post, idx in visiblePosts" v-else :key="post.title">
+  <UiEmptyState v-if="!visiblePosts.length" :text="emptyText" />
+
+  <ul v-else>
+    <template v-for="post, idx in visiblePosts" :key="post.title">
       <!-- Post Year Header -->
       <div
         v-if="!isSameYear(post.date, visiblePosts[idx - 1]?.date)"

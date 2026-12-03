@@ -120,9 +120,9 @@ const stamp = computed(() => {
 }
 
 .entry-text {
-  --uno: leading-7;
-
   font-size: var(--text-body);
+  /* 与文章正文同一套行距：15px / 1.6 */
+  line-height: 1.6;
   color: var(--c-text);
   overflow-wrap: anywhere;
 }
@@ -132,7 +132,7 @@ const stamp = computed(() => {
 }
 
 .entry-text :deep(p + p) {
-  --uno: mt-3;
+  margin-top: 1.25em;
 }
 
 .entry-text :deep(a) {

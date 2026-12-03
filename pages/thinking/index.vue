@@ -3,11 +3,11 @@ import { useHead } from '@unhead/vue'
 import entries from 'virtual:thinking'
 
 useHead({
-  title: '随想 - Lu Jiejie',
+  title: '碎碎念 - Lu Jiejie',
   meta: [
     {
       name: 'description',
-      content: '鹿解解的随想：我思故我在。',
+      content: '鹿解解的碎碎念：我思故我在。',
     },
   ],
 })
@@ -17,7 +17,7 @@ useHead({
   <!-- 标题块与 PageLayout 保持一致 -->
   <div class="prose" max-w-[var(--prose-max-width)] m-auto mb-6 text-center>
     <h1 text-4xl>
-      随想
+      碎碎念
     </h1>
     <!-- 和 PageLayout 里的 frontmatter description 一致：把 .prose p 的 margin-top 压回去 -->
     <p class="intro" m="t--4!">
@@ -25,11 +25,9 @@ useHead({
     </p>
   </div>
 
-  <!-- 随想在构建时就编译进页面了，不存在「加载中」这一态 -->
+  <!-- 碎碎念在构建时就编译进页面了，不存在「加载中」这一态 -->
   <div class="list-wrap">
-    <p v-if="!entries.length" py-12 text-center text-[var(--c-text-faint)]>
-      还没写什么。
-    </p>
+    <UiEmptyState v-if="!entries.length" text="还没有碎碎念" />
 
     <template v-else>
       <EntryItem
