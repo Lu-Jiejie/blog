@@ -5,6 +5,7 @@
   "scripts": {
     "build": "pnpm thinking:sync && cross-env NODE_ENV=production vite-ssg build && tsx ./scripts/build/copy-fonts.ts && tsx ./scripts/build/copy-redirects.ts",
     "dev": "pnpm thinking:sync && vite --port 3333 --host",
+    "dev:real": "pnpm thinking:sync && cross-env BUILD_PREVIEW=1 vite --port 3333 --host",
     "thinking:sync": "tsx ./scripts/data/thinking-sync.ts",
     "thinking:add": "tsx ./scripts/data/thinking-add.ts",
     "snapshot": "cross-env NODE_USE_ENV_PROXY=1 tsx ./scripts/snapshot/index.ts",

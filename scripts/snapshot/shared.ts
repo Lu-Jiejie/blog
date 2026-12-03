@@ -1,6 +1,7 @@
 import { existsSync, readFileSync } from 'node:fs'
 import fs from 'node:fs/promises'
 import process from 'node:process'
+import { createLogger } from '../shared/log'
 
 const TIMEOUT = 20_000
 const RETRIES = 2
@@ -91,6 +92,14 @@ export async function fetchJson<T>(url: string, init: RequestInit = {}): Promise
   return JSON.parse(await fetchText(url, { ...init, headers })) as T
 }
 
+const loggers = new Map<string, ReturnType<typeof createLogger>>()
+
+/** 各数据源共用输出格式，[标签] 对齐，几行摞在一起也好扫 */
 export function log(scope: string, message: string) {
-  console.log(`[${scope}] ${message}`)
+  let logger = loggers.get(scope)
+  if (!logger) {
+    logger = createLogger(scope)
+    loggers.set(scope, logger)
+  }
+  logger.info(message)
 }

@@ -1,5 +1,6 @@
 import type { Plugin } from 'vite'
 import path from 'node:path'
+import process from 'node:process'
 import MDMagicLink from '@lu-jiejie/markdown-it-magic-link'
 import MDShiki from '@shikijs/markdown-it'
 import { transformerNotationDiff, transformerNotationHighlight, transformerNotationWordHighlight } from '@shikijs/transformers'
@@ -20,6 +21,7 @@ import VueRouter from 'vue-router/vite'
 import extractToc from './scripts/build/extract-toc'
 import { slugify } from './scripts/build/slugify'
 import { loadThinkingEntries, loadThinkingMeta } from './scripts/data/thinking-data'
+import { createLogger } from './scripts/shared/log'
 
 // 随想数据就在这个仓库里：data/thinking/<日期>.md 是人写的源文件，
 // 抓下来的元数据缓存在 data/thinking/meta/，构建时合成一份走虚拟模块
@@ -28,6 +30,18 @@ const THINKING_VIRTUAL_ID = 'virtual:thinking'
 const THINKING_RESOLVED_ID = '\0virtual:thinking'
 const THINKING_META_VIRTUAL_ID = 'virtual:thinking-meta'
 const THINKING_META_RESOLVED_ID = '\0virtual:thinking-meta'
+
+// dev 默认混入演示条目；带 BUILD_PREVIEW=1 起 dev 就只读真实数据，页面与线上构建完全一致
+const PREVIEW_ENV = 'BUILD_PREVIEW'
+
+const thinkingLog = createLogger('vite:thinking')
+const dataLog = createLogger('vite:data')
+
+// vite-ssg 会分别构建客户端与服务端两份，同一进程里只该播报一次
+let thinkingAnnounced = false
+let dataAnnounced = false
+// 服务端那份 bundle 不参与首屏，别让同一行播报两遍
+let silentBuild = false
 
 // 机器抓好的快照，原样编译进构建产物，运行时不发请求；人写的数据直接在代码里 import
 const JSON_DATA_MODULES: Record<string, string> = {
@@ -39,8 +53,22 @@ const JSON_DATA_MODULES: Record<string, string> = {
 
 function jsonData(): Plugin {
   const resolved = (id: string) => id.startsWith('\0') ? JSON_DATA_MODULES[id.slice(1)] : undefined
+  const announce = () => {
+    if (dataAnnounced || silentBuild)
+      return
+    dataAnnounced = true
+    const names = Object.keys(JSON_DATA_MODULES).map(id => id.replace('virtual:', ''))
+    dataLog.info(`${names.join(' / ')} · ${names.length} 份快照`)
+  }
+
   return {
     name: 'json-data',
+    configResolved(config) {
+      silentBuild = config.command === 'build' && !!config.build.ssr
+    },
+    buildStart() {
+      announce()
+    },
     resolveId(id) {
       if (JSON_DATA_MODULES[id])
         return `\0${id}`
@@ -53,6 +81,7 @@ function jsonData(): Plugin {
       return `export default ${fs.readFileSync(path.resolve(__dirname, file), 'utf-8')}`
     },
     configureServer(server) {
+      announce()
       const files = Object.values(JSON_DATA_MODULES).map(file => path.resolve(__dirname, file))
       for (const file of files)
         server.watcher.add(file)
@@ -73,11 +102,36 @@ function jsonData(): Plugin {
 
 function thinkingData(): Plugin {
   let includeSample = false
+
+  // 启动时报一次家底：条数、卡片数、缓存条数，以及有没有混进演示数据
+  async function announce() {
+    if (thinkingAnnounced || silentBuild)
+      return
+    thinkingAnnounced = true
+
+    const real = await loadThinkingEntries(__dirname, false)
+    const all = includeSample ? await loadThinkingEntries(__dirname, true) : real
+    const meta = await loadThinkingMeta(__dirname, includeSample)
+    const cards = all.entries.reduce((sum, entry) => sum + (entry.refs?.length ?? 0), 0)
+
+    const parts = [`${all.entries.length} 条碎碎念`, `${cards} 张引用卡`, `缓存 ${Object.keys(meta).length} 条`]
+    const demo = all.entries.length - real.entries.length
+    if (demo)
+      parts.push(`${demo} 条演示数据（${PREVIEW_ENV}=1 可关）`)
+    thinkingLog.info(parts.join(' · '))
+
+    for (const warning of new Set([...real.warnings, ...all.warnings]))
+      thinkingLog.warn(warning)
+  }
+
   return {
     name: 'thinking-data',
     configResolved(config) {
-      // sample 只进 dev 的预览数据，构建产物里永远只有真实随想
-      includeSample = config.command === 'serve'
+      // sample 只进 dev 的预览数据：构建产物里永远只有真实碎碎念
+      includeSample = config.command === 'serve' && process.env[PREVIEW_ENV] !== '1'
+    },
+    buildStart() {
+      return announce()
     },
     resolveId(id) {
       if (id === THINKING_VIRTUAL_ID)
@@ -87,15 +141,13 @@ function thinkingData(): Plugin {
       return undefined
     },
     async load(id) {
+      // 只报警告不中断构建：格式写歪了不该让整站发不出去
       if (id === THINKING_RESOLVED_ID) {
-        const { entries, warnings } = await loadThinkingEntries(__dirname, includeSample)
-        // 只报警告不中断构建：格式写歪了不该让整站发不出去
-        for (const warning of warnings)
-          console.warn(`[thinking] ${warning}`)
+        const { entries } = await loadThinkingEntries(__dirname, includeSample)
         return `export default ${JSON.stringify(entries)}`
       }
 
-      // 正文里的引用卡按 url 查这张表，随想和文章共用同一份缓存
+      // 正文里的引用卡按 url 查这张表，碎碎念和文章共用同一份缓存
       if (id === THINKING_META_RESOLVED_ID) {
         const meta = await loadThinkingMeta(__dirname, includeSample)
         return `export default ${JSON.stringify(meta)}`
@@ -104,6 +156,7 @@ function thinkingData(): Plugin {
       return undefined
     },
     configureServer(server) {
+      void announce()
       // 源文件或 meta 缓存任一变动都重建模块，dev 里改 md 立刻能看到结果
       const dir = path.resolve(__dirname, 'data/thinking')
       server.watcher.add(dir)
