@@ -42,9 +42,14 @@ function mergeGames(api: SteamSnapshot): SteamGame[] {
       game.name = name
   }
 
-  const hidden = new Set(steamManual.hidden ?? [])
+  const hiddenKeys = new Set(
+    (steamManual.hidden ?? []).map(value => String(value).trim().toLowerCase()),
+  )
+  const isHidden = (game: SteamGame) =>
+    hiddenKeys.has(String(game.id)) || hiddenKeys.has(game.name.trim().toLowerCase())
+
   return [...byId.values()]
-    .filter(game => !hidden.has(game.id))
+    .filter(game => !isHidden(game))
     .sort((a, b) => b.timeLastPlayed - a.timeLastPlayed)
 }
 

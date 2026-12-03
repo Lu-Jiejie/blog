@@ -115,7 +115,8 @@ export interface SteamManual {
   /** appid → 中文名覆盖，对抓取到的和补录的都生效 */
   names?: Record<string, string>
   entries?: SteamManualEntry[]
-  hidden?: number[]
+  /** 要隐藏的条目：写 appid 或游戏名（忽略大小写与首尾空格）都行 */
+  hidden?: (number | string)[]
 }
 
 export interface Project {

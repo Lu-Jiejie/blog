@@ -64,5 +64,8 @@ export const steamManual: SteamManual = {
       link: 'https://zh.wikipedia.org/wiki/十三机兵防卫圈',
     },
   ],
-  hidden: [],
+  hidden: [
+    616720, // Live2DViewerEX
+    431960, // Wallpaper Engine
+  ],
 }
