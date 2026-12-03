@@ -5,6 +5,11 @@ html {
   scroll-behavior: smooth;
 }
 
+/* 拉丁用 Inter，中文交给系统：UnoCSS 的 --font-sans 链里没有 CJK 字族，这里单独声明 */
+body {
+  font-family: 'Inter', 'MiSans', 'PingFang SC', 'Microsoft YaHei', system-ui, sans-serif;
+}
+
 /* View Transitions API 配置 - 主题切换时整页 crossfade */
 ::view-transition-old(root),
 ::view-transition-new(root) {

@@ -72,9 +72,9 @@ export default defineConfig({
     }),
     presetWebFonts({
       fonts: {
-        sans: ['Inter:400,600,800', 'Noto Sans SC:400,600,800'],
-        mono: ['Fira Code:400,600,800', 'Noto Sans SC:400,600,800'],
-        serif: ['Noto Serif SC:400,600,800'],
+        sans: 'Inter:400,500,600',
+        mono: 'Fira Code:400,500,600',
+        serif: 'Noto Serif SC:400,700',
         condensed: 'Roboto Condensed',
       },
       processors: createLocalFontProcessor(),
