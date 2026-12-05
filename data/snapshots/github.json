@@ -1,45 +1,8 @@
 {
-  "syncedAt": "2026-12-03T20:34:37.611Z",
+  "syncedAt": "2026-12-05T02:27:34.127Z",
   "contributions": {
-    "total": 555,
+    "total": 559,
     "weeks": [
-      [
-        {
-          "date": "2025-11-23",
-          "count": 0,
-          "level": 0
-        },
-        {
-          "date": "2025-11-24",
-          "count": 0,
-          "level": 0
-        },
-        {
-          "date": "2025-11-25",
-          "count": 0,
-          "level": 0
-        },
-        {
-          "date": "2025-11-26",
-          "count": 0,
-          "level": 0
-        },
-        {
-          "date": "2025-11-27",
-          "count": 0,
-          "level": 0
-        },
-        {
-          "date": "2025-11-28",
-          "count": 0,
-          "level": 0
-        },
-        {
-          "date": "2025-11-29",
-          "count": 0,
-          "level": 0
-        }
-      ],
       [
         {
           "date": "2025-11-30",
@@ -1992,6 +1955,11 @@
         },
         {
           "date": "2026-12-04",
+          "count": 4,
+          "level": 1
+        },
+        {
+          "date": "2026-12-05",
           "count": 0,
           "level": 0
         }
@@ -1999,80 +1967,80 @@
     ]
   },
   "languages": {
-    "Vue": {
-      "bytes": 1333448,
-      "color": "#41b883",
-      "percentage": 25.490176962442625
-    },
     "TypeScript": {
-      "bytes": 1899659,
+      "bytes": 1908184,
       "color": "#3178c6",
-      "percentage": 36.31386006675685
+      "percentage": 36.43653017142613
     },
-    "HTML": {
-      "bytes": 30556,
-      "color": "#e34c26",
-      "percentage": 0.584108152147213
+    "Vue": {
+      "bytes": 1330708,
+      "color": "#41b883",
+      "percentage": 25.409699584190054
     },
     "CSS": {
       "bytes": 48219,
       "color": "#663399",
-      "percentage": 0.9217538613819369
+      "percentage": 0.9207356566955788
+    },
+    "HTML": {
+      "bytes": 30556,
+      "color": "#e34c26",
+      "percentage": 0.5834629238679796
     },
     "JavaScript": {
       "bytes": 45344,
       "color": "#f1e05a",
-      "percentage": 0.8667953937348877
+      "percentage": 0.8658378982808504
     },
     "Go": {
       "bytes": 66956,
       "color": "#00ADD8",
-      "percentage": 1.2799301425307237
+      "percentage": 1.2785162825796714
     },
     "Shell": {
       "bytes": 32095,
       "color": "#89e051",
-      "percentage": 0.6135276588285378
+      "percentage": 0.6128499326332898
     },
     "Python": {
       "bytes": 44731,
       "color": "#3572A5",
-      "percentage": 0.8550772926330994
+      "percentage": 0.8541327414432057
     },
     "PowerShell": {
       "bytes": 46884,
       "color": "#012456",
-      "percentage": 0.8962340164049593
+      "percentage": 0.8952440019186528
     },
     "Rust": {
       "bytes": 191311,
       "color": "#dea584",
-      "percentage": 3.6570989231390056
+      "percentage": 3.6530591513322106
     },
     "Dockerfile": {
       "bytes": 435,
       "color": "#384d54",
-      "percentage": 0.008315455104857889
+      "percentage": 0.008306269534054559
     },
     "Java": {
       "bytes": 78846,
       "color": "#b07219",
-      "percentage": 1.5072192487301728
+      "percentage": 1.505554316510496
     },
     "C#": {
       "bytes": 118593,
       "color": "#7355dd",
-      "percentage": 2.267022453449222
+      "percentage": 2.2645182134531776
     },
     "Kotlin": {
       "bytes": 1281569,
       "color": "#A97BFF",
-      "percentage": 24.4984585822474
+      "percentage": 24.471396644801764
     },
     "Lua": {
       "bytes": 12577,
       "color": "#000080",
-      "percentage": 0.24042179046850037
+      "percentage": 0.24015621133288317
     }
   }
 }
