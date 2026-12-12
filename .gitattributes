@@ -1,0 +1,5 @@
+# Playnite 扩展脚本必须带 UTF-8 BOM：Windows PowerShell 5.1 对无 BOM 文件按 ANSI 解码，
+# 中文会变乱码并使整份 .psm1 解析失败（扩展菜单消失）。-text 关掉换行归一，
+# 避免检出时把 CRLF 改成 LF，也避免任何环节重写字节把 BOM 抹掉。
+*.ps1   -text
+*.psm1  -text

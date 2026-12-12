@@ -1,0 +1,7 @@
+root = true
+
+# Playnite 用 Windows PowerShell 5.1 加载扩展脚本：无 BOM 的 UTF-8 会被按 ANSI(CP1252) 解码，
+# 中文字符串随即变成乱码并导致整份 .psm1 解析失败（扩展菜单直接消失）。这里锁死 BOM + CRLF。
+[*.{ps1,psm1}]
+charset = utf-8-bom
+end_of_line = crlf
