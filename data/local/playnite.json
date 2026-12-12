@@ -1,0 +1,101 @@
+{
+  "exportedAt": "2026-12-12T05:46:09Z",
+  "games": [
+    {
+      "id": "The Legend of Zelda: Ocarina of Time",
+      "name": "The Legend of Zelda: Ocarina of Time",
+      "playtimeForever": 120,
+      "timeLastPlayed": 1797003014,
+      "cover": "https://cdn2.steamgriddb.com/grid/925526bdfb5910517494acb4db2537d5.png",
+      "link": null
+    },
+    {
+      "id": 2187220,
+      "name": "逆轉裁判456　王泥喜精選集",
+      "playtimeForever": 301,
+      "timeLastPlayed": 1796966809,
+      "cover": null,
+      "link": "https://store.steampowered.com/app/2187220"
+    },
+    {
+      "id": "13 Sentinels: Aegis Rim",
+      "name": "13 Sentinels: Aegis Rim",
+      "playtimeForever": 1250,
+      "timeLastPlayed": 1796966612,
+      "cover": "https://cdn2.steamgriddb.com/grid/dded2ec516198fbc6f630933f463ba19.jpg",
+      "link": null
+    },
+    {
+      "id": 648100,
+      "name": "Raging Loop",
+      "playtimeForever": 67,
+      "timeLastPlayed": 1795986627,
+      "cover": null,
+      "link": "https://store.steampowered.com/app/648100"
+    },
+    {
+      "id": 3432860,
+      "name": "Psycho-Sleuth",
+      "playtimeForever": 1303,
+      "timeLastPlayed": 1795424012,
+      "cover": null,
+      "link": "https://store.steampowered.com/app/3432860"
+    },
+    {
+      "id": "Clair Obscur: Expedition 33",
+      "name": "Clair Obscur: Expedition 33",
+      "playtimeForever": 1884,
+      "timeLastPlayed": 1768059113,
+      "cover": "https://cdn2.steamgriddb.com/grid/bb4f73a3b83f2abb1fdab868b8ef6a80.png",
+      "link": null
+    },
+    {
+      "id": 2001120,
+      "name": "双影奇境",
+      "playtimeForever": 852,
+      "timeLastPlayed": 1741422815,
+      "cover": null,
+      "link": "https://store.steampowered.com/app/2001120"
+    },
+    {
+      "id": "Lies of P",
+      "name": "Lies of P",
+      "playtimeForever": 22,
+      "timeLastPlayed": 1706457285,
+      "cover": "https://cdn2.steamgriddb.com/grid/9fe36ac25de2021d1e449133214819ec.png",
+      "link": null
+    },
+    {
+      "id": "Palworld",
+      "name": "Palworld",
+      "playtimeForever": 458,
+      "timeLastPlayed": 1705757813,
+      "cover": "https://cdn2.steamgriddb.com/grid/23cc251974178fc6f47ee60a57114924.jpg",
+      "link": null
+    },
+    {
+      "id": "Wo Long: Fallen Dynasty",
+      "name": "Wo Long: Fallen Dynasty",
+      "playtimeForever": 21,
+      "timeLastPlayed": 1690122045,
+      "cover": "https://cdn2.steamgriddb.com/grid/46dedc2d0a8cea113cfab05b24ad48fa.jpg",
+      "link": null
+    },
+    {
+      "id": "Persona 5 Royal",
+      "name": "Persona 5 Royal",
+      "playtimeForever": 1069,
+      "timeLastPlayed": 1688720195,
+      "cover": "https://cdn2.steamgriddb.com/grid/90416fb17337001d532f7ac51f1df40f.png",
+      "link": null
+    },
+    {
+      "id": "Atomic Heart",
+      "name": "Atomic Heart",
+      "playtimeForever": 21,
+      "timeLastPlayed": 1677066004,
+      "cover": "https://cdn2.steamgriddb.com/grid/e426537092953042905d4ff948db1051.png",
+      "link": null
+    }
+  ]
+}

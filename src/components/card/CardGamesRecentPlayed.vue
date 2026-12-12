@@ -30,7 +30,7 @@ const visible = computed(() => all.value.slice(0, limit))
         :style="{ '--enter-stage': idx, '--enter-step': '30ms' }"
       >
         <img
-          :src="imgProxy(item.icon)" alt="cover"
+          :src="imgProxy(item.cover, 'w=460&output=webp&q=88')" alt="cover"
           class="game-cover"
         >
         <span class="game-body">

@@ -1,0 +1,13 @@
+[
+  {
+    "name": "The Legend of Zelda: Ocarina of Time",
+    "exe": "D:\\SZD\\bin\\longshot.exe",
+    "workdir": "D:\\SZD",
+    "platform": "Nintendo 64"
+  },
+  {
+    "name": "The Legend of Zelda: Tears of the Kingdom",
+    "exe": "D:\\WGZL\\totk.exe",
+    "platform": "Nintendo Switch"
+  }
+]

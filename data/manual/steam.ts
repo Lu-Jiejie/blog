@@ -33,36 +33,17 @@ export const steamManual: SteamManual = {
     1659040: '杀手：暗杀世界',
     2187220: '逆转裁判456 王泥喜精选集',
     2868840: '杀戮尖塔2',
-    3246682148: '十三机兵防卫圈',
+    3432860: '异病侦探',
   },
   entries: [
-    {
-      id: 648100,
-      playtime: 34,
-      lastPlayed: 1783680050,
-      cover: 'https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/648100/header.jpg?t=1726532443',
-    },
-    {
-      id: 1903340,
-      playtime: 1884,
-      lastPlayed: 1767974400,
-      cover: 'https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1903340/b3cb63bf5aa3ffd7790310e4361050c368569314/header_schinese.jpg?t=1794930905',
-    },
-    {
-      id: 2187220,
-      playtime: 301,
-      lastPlayed: 1791496580,
-      cover: 'https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/2187220/header_schinese.jpg?t=1791439477',
-    },
-    {
-      id: 3246682148,
-      playtime: 1505,
-      lastPlayed: 1794969221,
-      kind: 'shortcut',
-      name: '十三机兵防卫圈',
-      cover: 'data/steam/covers/3246682148.jpg',
-      link: 'https://zh.wikipedia.org/wiki/十三机兵防卫圈',
-    },
+    // {
+    //   // 快照与 Playnite 都没有这条记录：时长与日期只能写在这里，名字也得自己补
+    //   id: 1903340,
+    //   name: '光与影：33 号远征队',
+    //   playtime: 1884,
+    //   lastPlayed: 1767974400,
+    //   cover: 'https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1903340/b3cb63bf5aa3ffd7790310e4361050c368569314/header_schinese.jpg?t=1794930905',
+    // },
   ],
   hidden: [
     616720, // Live2DViewerEX

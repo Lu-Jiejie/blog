@@ -81,17 +81,19 @@ export interface SteamUser {
   lastLogOffTime: number
 }
 
+/** 数字是 Steam appid；字符串是 Playnite 里没有 appid 的本地游戏，用游戏名当稳定 id */
+export type GameId = number | string
+
 export interface SteamGame {
-  id: number
+  id: GameId
   /** 中文游戏名；拿不到中文时是 Steam 上的原名 */
   name: string
   playtimeForever: number
   timeLastPlayed: number
-  icon: string
-  /** 商店页，非 Steam 条目是手写的资料页 */
+  /** 封面：Steam 头图，或 Playnite 导出的本地图 */
+  cover: string
+  /** 商店页；没有商店页的本地游戏留空 */
   link: string
-  /** shortcut：非 Steam 游戏（模拟器、家庭自制），没有商店页 */
-  kind?: 'steam' | 'shortcut'
 }
 
 /** 机器抓的 Steam 快照（data/snapshots/steam.json） */
@@ -101,13 +103,30 @@ export interface SteamSnapshot {
   games: SteamGame[]
 }
 
-/** 人写的补录条目：api 里没有的 id 只能从这里来 */
+/** Playnite 导出的本地库（data/local/playnite.json），由 scripts/playnite 的扩展生成 */
+export interface PlayniteGame {
+  id: GameId
+  name: string
+  playtimeForever: number
+  timeLastPlayed: number
+  /** 横版封面：Playnite 扩展写入的 SteamGridDB 920x430 网格图 CDN 外链，不落盘 */
+  cover?: string | null
+  link?: string | null
+}
+
+export interface PlayniteLibrary {
+  exportedAt?: string
+  games: PlayniteGame[]
+}
+
+/** 人写的补录条目：机器数据里没有的 id 只能从这里来 */
 export interface SteamManualEntry {
-  id: number
-  kind?: 'shortcut'
+  id: GameId
   name?: string
+  /** 仅当快照与 Playnite 都没有这条记录时才用得上；有的话取两者较大值 */
   playtime?: number
   lastPlayed?: number
+  /** 会盖掉前两层自动取的封面 */
   cover?: string
   link?: string
 }

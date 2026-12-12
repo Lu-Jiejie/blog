@@ -128,7 +128,7 @@ export async function syncSteam(): Promise<void> {
   const id = requireEnv('STEAM_ID')
   const key = requireEnv('STEAM_KEY')
 
-  const previous = await readJson<{ games?: SteamGame[] }>('data/snapshots/steam.json')
+  const previous = await readJson<{ games?: { id: number, name: string }[] }>('data/snapshots/steam.json')
   const cachedTitles = new Map<number, string>(
     (previous?.games ?? []).map(game => [game.id, game.name]),
   )
@@ -147,7 +147,7 @@ export async function syncSteam(): Promise<void> {
       playtimeForever: game.playtime_forever,
       timeLastPlayed: game.rtime_last_played,
       // 老游戏在 StoreBrowse 里查不到，退回旧路径，多数仍然有效
-      icon: covers[game.appid] ?? `https://cdn.cloudflare.steamstatic.com/steam/apps/${game.appid}/header.jpg`,
+      cover: covers[game.appid] ?? `https://cdn.cloudflare.steamstatic.com/steam/apps/${game.appid}/header.jpg`,
       link: `https://store.steampowered.com/app/${game.appid}`,
     }
   })

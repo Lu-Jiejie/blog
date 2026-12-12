@@ -27,7 +27,8 @@ const groups = computed(() => {
 
   const buckets = new Map<number, typeof list.value>()
   for (const game of list.value) {
-    const year = new Date(game.timeLastPlayed * 1000).getFullYear()
+    // 没有游玩日期（模拟器时长没时间戳）就归到 year 0，页面不给它渲染年份头
+    const year = game.timeLastPlayed > 0 ? new Date(game.timeLastPlayed * 1000).getFullYear() : 0
     const bucket = buckets.get(year) ?? []
     bucket.push(game)
     buckets.set(year, bucket)
@@ -105,7 +106,7 @@ const lastPlayed = (game: (typeof played.value)[number]) => formatLocaleDate(gam
         >
           <UiLink :title="item.name" :href="item.link" external class="game-row">
             <img
-              :src="imgProxy(item.icon)" alt="cover"
+              :src="imgProxy(item.cover, 'w=460&output=webp&q=88')" alt="cover"
               class="game-cover"
             >
             <span class="game-body">

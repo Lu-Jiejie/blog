@@ -32,11 +32,9 @@ const dynamicAttrs = computed(() => {
       rel: `noopener noreferrer ${props.rel || ''}`.trim(),
     }
   }
-  if (isAnchor.value || !props.href) {
-    return {
-      href: props.href || '#',
-    }
-  }
+  // 没有 href 时不给 href：<a> 不带 href 就不是链接，不会变成可点的空锚点
+  if (isAnchor.value || !props.href)
+    return props.href ? { href: props.href } : {}
   return { to: props.href }
 })
 
