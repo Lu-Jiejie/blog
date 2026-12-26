@@ -1,5 +1,5 @@
 {
-  "syncedAt": "2026-12-25T23:59:50.737Z",
+  "syncedAt": "2026-12-26T23:40:50.548Z",
   "user": {
     "id": "76561198971025112",
     "name": "Roxy",
@@ -11,8 +11,8 @@
     {
       "id": 431960,
       "name": "Wallpaper Engine：壁纸引擎",
-      "playtimeForever": 3710,
-      "timeLastPlayed": 1798222698,
+      "playtimeForever": 3777,
+      "timeLastPlayed": 1798289032,
       "cover": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/431960/header_schinese.jpg?t=1796771493",
       "link": "https://store.steampowered.com/app/431960"
     },
